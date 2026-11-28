@@ -3,45 +3,49 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#ff6f2c" />
+  <meta name="theme-color" content="#17243a" />
   <meta name="description" content="腹筋の割れた痩せマッチョを目指すための、トレーニング・食事・体組成記録アプリ" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <title>Lean Abs Coach</title>
   <style>
     :root{
-      --bg:#f6f7f9; --card:#ffffff; --text:#15171a; --muted:#6e737a;
-      --line:#e5e7eb; --accent:#ff6f2c; --accent-soft:#fff0e8;
-      --good:#15803d; --warn:#b45309; --danger:#b91c1c; --shadow:0 8px 26px rgba(0,0,0,.07);
+      color-scheme:light;
+      --bg:#eef1f6; --card:#ffffff; --surface:#f5f7fb; --text:#162238; --muted:#526078;
+      --line:#d6dee9; --accent:#d34a1e; --accent-soft:#fff0e8; --accent-text:#9b3516;
+      --header:#17243a; --header-ink:#f8faff; --header-muted:#c5d1e4; --nav:rgba(255,255,255,.94);
+      --weight:#25426b; --waist:#0f766e; --fat:#a1530f; --focus:#d34a1e;
+      --good:#15803d; --warn:#b45309; --danger:#b91c1c; --shadow:0 4px 18px rgba(27,46,77,.06);
     }
     *{box-sizing:border-box}
     html{-webkit-text-size-adjust:100%}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif}
     button,input,select,textarea{font:inherit}
     button{cursor:pointer}
     .shell{max-width:900px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom))}
-    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-    .brand h1{font-size:24px;margin:0;letter-spacing:-.02em}
-    .brand p{font-size:13px;color:var(--muted);margin:4px 0 0}
-    .pill{background:var(--accent-soft);color:#9a3c0d;padding:8px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding:18px 16px;border-radius:20px;
+      background:linear-gradient(125deg,var(--header),#243a58);color:var(--header-ink);box-shadow:var(--shadow)}
+    .brand h1{font-size:clamp(21px,5.8vw,30px);line-height:1.1;margin:0;letter-spacing:-.035em}
+    .brand p{font-size:12px;color:var(--header-muted);margin:7px 0 0}
+    .pill{background:var(--accent-soft);color:var(--accent-text);padding:8px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
     .header-meta{display:flex;align-items:flex-end;gap:6px;flex-direction:column}
-    .version-badge{font-size:11px;font-weight:800;color:var(--muted);padding:3px 7px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+    .version-badge{font-size:11px;font-weight:800;color:var(--header-ink);padding:3px 8px;border:1px solid #61748f;border-radius:999px;white-space:nowrap}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0;box-shadow:var(--shadow)}
     .grid{display:grid;gap:12px}
-    .kpis{grid-template-columns:repeat(3,1fr);margin-bottom:12px}
-    .kpi .label{font-size:12px;color:var(--muted)}
-    .kpi .value{font-size:20px;font-weight:800;margin-top:5px}
+    .kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+    .kpi .label{font-size:12px;font-weight:700;color:var(--muted)}
+    .kpi .value{font-size:20px;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin-top:5px}
     .kpi .sub{font-size:11px;color:var(--muted);margin-top:2px}
-    .tabs{position:fixed;z-index:20;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+    .tabs{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--nav);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center}
     .tabs-inner{width:min(900px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
     .tab-btn{border:0;background:transparent;color:var(--muted);padding:9px 4px;border-radius:11px;font-size:12px;font-weight:700;min-height:48px}
-    .tab-btn.active{background:var(--accent-soft);color:#9a3c0d}
+    .tab-btn.active{background:var(--accent-soft);color:var(--accent-text)}
     .view{display:none}.view.active{display:block}
     .section-title{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:18px 2px 10px}
-    .section-title h2{margin:0;font-size:18px}.section-title p{margin:0;color:var(--muted);font-size:12px}
+    .section-title h2{margin:0;font-size:20px;letter-spacing:-.02em}.section-title p{margin:2px 0 0;color:var(--muted);font-size:12px}
     .plan-selector{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
-    .plan-btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;font-weight:800}
-    .plan-btn.active{border-color:var(--accent);background:var(--accent-soft);color:#9a3c0d}
+    .plan-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;min-height:46px;font-weight:800}
+    .plan-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
     .exercise{margin-bottom:10px}
     .exercise-head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
     #workoutForm{counter-reset:exercise}
@@ -58,11 +62,14 @@
     .set-row{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:7px;align-items:center}
     .set-row.head{font-size:11px;color:var(--muted)}
     .setno{font-weight:800;text-align:center}
-    input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:10px 9px;min-height:44px;font-size:16px}
-    input:focus,select:focus,textarea:focus{outline:3px solid rgba(255,111,44,.15);border-color:var(--accent)}
-    .btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 14px;min-height:44px;font-weight:800}
+    input,select,textarea{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:10px 9px;min-height:44px;font-size:16px}
+    input[type="date"]{display:block;max-width:100%;inline-size:100%;min-inline-size:0;text-align:left}
+    input[type="date"]::-webkit-date-and-time-value{min-width:0;text-align:left}
+    :is(input,select,textarea,button,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+    input[type="checkbox"]{accent-color:var(--accent)}
+    .btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:11px;padding:11px 14px;min-height:44px;font-weight:800}
     .btn.primary{background:var(--accent);border-color:var(--accent);color:white}
-    .btn.soft{background:var(--accent-soft);border-color:#ffd1bb;color:#9a3c0d}
+    .btn.soft{background:var(--accent-soft);border-color:var(--line);color:var(--accent-text)}
     .btn.danger{color:var(--danger)}
     .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
     .workout-save-actions{justify-content:center}
@@ -70,21 +77,26 @@
     .hint{font-size:12px;color:var(--muted);line-height:1.5}
     .msg{font-size:13px;margin-top:9px;color:var(--muted)}
     .good{color:var(--good)} .warn{color:var(--warn)} .danger{color:var(--danger)}
-    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-    .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .field{min-width:0}
+    .field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
     .wide{grid-column:1/-1}
     .history-item{border-top:1px solid var(--line);padding:12px 0}
     .history-item:first-child{border-top:0;padding-top:0}
-    .history-title{font-weight:800}
+    .history-title{font-weight:800;overflow-wrap:anywhere}
+    .history-item .btn{flex:none}
+    .history-item .btn.danger{font-size:12px;padding-inline:12px}
+    .history-detail,.history-meta{overflow-wrap:anywhere}
+    #showMoreHistory:not([hidden]){display:block;margin:12px auto 0}
     .history-meta{font-size:12px;color:var(--muted);margin-top:3px}
     .history-detail{font-size:13px;line-height:1.55;margin-top:6px}
-    .rec{margin-top:7px;padding:9px 10px;border-radius:10px;background:#f8fafc;font-size:12px}
+    .rec{margin-top:7px;padding:9px 10px;border-radius:10px;background:var(--surface);font-size:12px}
     .chart-wrap{overflow:hidden}
     canvas{display:block;width:100%;height:210px}
     .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
     .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-    .dot.weight{background:#111827}.dot.waist{background:#0f766e}.dot.fat{background:#b45309}
-    .report{min-height:260px;white-space:pre-wrap}
+    .dot.weight{background:var(--weight)}.dot.waist{background:var(--waist)}.dot.fat{background:var(--fat)}
+    .report{display:block;margin-top:12px;min-height:260px;white-space:pre-wrap}
     .mini{font-size:11px;color:var(--muted)}
     .rule-list{margin:0;padding-left:18px;line-height:1.65;font-size:13px}
     .settings-list{display:grid;gap:10px}
@@ -104,14 +116,14 @@
     .change-item:first-child{border-top:0;padding-top:0}
     .change-head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:4px}
     .change-version{font-weight:800;font-size:13px}
-    .change-current{font-size:10px;padding:3px 6px;border-radius:999px;background:var(--accent-soft);color:#9a3c0d;font-weight:800}
+    .change-current{font-size:10px;padding:3px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-weight:800}
     .change-text{font-size:12px;line-height:1.6;color:var(--muted)}
     .health-import details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
     .health-import summary{font-size:13px;font-weight:800;cursor:pointer}
     .health-steps{margin:9px 0 0;padding-left:20px;font-size:12px;line-height:1.65;color:var(--muted)}
     .health-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;overflow-wrap:anywhere;background:var(--bg);padding:8px;border-radius:8px;margin-top:6px}
-    .status{font-size:12px;padding:5px 8px;border-radius:999px;background:#eef2f7;color:#4b5563}
-    .status.ok{background:#ecfdf3;color:#166534}
+    .status{font-size:12px;padding:5px 8px;border-radius:999px;background:var(--surface);color:var(--muted)}
+    .status.ok{background:var(--surface);color:var(--good)}
     .empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:13px}
     @media (max-width:640px){
       .kpis{grid-template-columns:1fr}
@@ -122,10 +134,13 @@
       .tab-btn{font-size:11px}
     }
     @media (prefers-color-scheme:dark){
-      :root{--bg:#101214;--card:#17191c;--text:#f4f4f5;--muted:#a1a1aa;--line:#2b2f34;--accent-soft:#3b2419;--shadow:none}
-      input,select,textarea,.btn,.plan-btn{background:#17191c;color:var(--text)}
-      .rec{background:#1d2024}
-      .tabs{background:rgba(16,18,20,.96)}
+      :root{
+        color-scheme:dark;
+        --bg:#111925; --card:#1a2535; --surface:#131d2b; --text:#f2f6ff; --muted:#b5c3d8;
+        --line:#38485f; --accent:#a63817; --accent-soft:#432a23; --accent-text:#ffba9f; --focus:#ff9b75;
+        --good:#6bde9b; --warn:#ffbf70; --danger:#ff9b9b; --shadow:none;
+        --nav:rgba(17,25,37,.94); --weight:#a9c7fa; --waist:#55d8c2; --fat:#ffb36d;
+      }
     }
   </style>
 </head>
@@ -136,7 +151,7 @@
         <h1>Lean Abs Coach</h1>
         <p>腹筋の割れた痩せマッチョをつくる記録アプリ</p>
       </div>
-      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.1.0</div></div>
+      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.2.0</div></div>
     </header>
 
     <section class="grid kpis">
@@ -244,7 +259,11 @@
 
     <section id="view-history" class="view" aria-labelledby="tab-history">
       <div class="section-title"><div><h2>履歴</h2><p>保存したトレーニングと体組成</p></div></div>
-      <div class="card"><div id="historyList"></div></div>
+      <div class="card">
+        <div id="historyList"></div>
+        <button id="showMoreHistory" class="btn" type="button" hidden>さらに表示</button>
+        <div id="historyMessage" class="msg" role="status"></div>
+      </div>
     </section>
 
     <section id="view-report" class="view" aria-labelledby="tab-report">
@@ -290,7 +309,7 @@
       <div class="card version-card">
         <div class="split">
           <div><strong>アプリ情報</strong><div class="mini">現在のバージョンと更新内容</div></div>
-          <span class="status ok">v7.1.0</span>
+          <span class="status ok">v7.2.0</span>
         </div>
         <p class="hint">画面が古いままの場合は「最新版を確認・再読み込み」を押してください。記録データは消さず、PWAのキャッシュだけを更新します。</p>
         <div class="actions"><button id="forceUpdate" class="btn primary" type="button">最新版を確認・再読み込み</button></div>
@@ -298,7 +317,8 @@
         <details open>
           <summary>更新履歴</summary>
           <div class="changelog">
-            <div class="change-item"><div class="change-head"><span class="change-version">v7.1.0</span><span class="change-current">現在</span></div><div class="change-text">追加した種目を削除できるようにし、好きな種目だけを入れられる臨時メニューを追加。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.2.0</span><span class="change-current">現在</span></div><div class="change-text">履歴の個別削除を追加。実施日欄のはみ出しを修正し、全画面の配色と余白を更新。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.1.0</span></div><div class="change-text">追加した種目を削除できるようにし、好きな種目だけを入れられる臨時メニューを追加。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.0.0</span></div><div class="change-text">RIR入力済みのセットだけを実施扱いに変更。次回の負荷判定を改善し、レッグプレスの上限を100kgに設定。ジムA・自宅B・ジムCで追加種目を記録できます。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v6.6.0</span></div><div class="change-text">トレーニング判定を改善し、全セットで上限回数を達成した場合はRIR4+を「余裕あり」として次回負荷UP候補に含めるよう修正。体組成は同じ日付の重複記録を1日1件へ自動統合し、履歴・グラフ・増量判定・報告文・直近平均が同一日の重複を数えないよう修正。既存の重複データも起動時に自動整理。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v6.5.0</span></div><div class="change-text">iOSのwebapp://ではクエリ付きデータ受け渡しが安定しないため、自動取り込み方式を見直し。ショートカットは結果をクリップボードへ保存して固定のアプリ復帰URLで戻る構成に変更。復帰時はクリップボードの自動読み取りを1回試し、iOSにブロックされた場合だけ1タップで取り込める安定運用に変更。不要になった「ショートカットの入力」設定を廃止。</div></div>
@@ -344,7 +364,7 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'leanAbsCoach.v1';
-  const APP_VERSION = '7.1.0';
+  const APP_VERSION = '7.2.0';
 
   const plans = {
     A: [
@@ -383,6 +403,8 @@
   let state = loadState();
   let activePlan = 'A';
   let extras = [];
+  const HISTORY_PAGE_SIZE = 60;
+  let historyLimit = HISTORY_PAGE_SIZE;
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
@@ -909,22 +931,26 @@
 
   function renderHistory(){
     const box=$('#historyList');
+    const showMore=$('#showMoreHistory');
     const items=[];
     state.workouts.forEach(w=>items.push({type:'workout',date:w.date,id:w.id,data:w}));
     state.body.forEach(b=>items.push({type:'body',date:b.date,id:b.id,data:b}));
     items.sort((a,b)=> b.date.localeCompare(a.date) || (b.id-a.id));
+    showMore.hidden=items.length<=historyLimit;
     if(!items.length){box.innerHTML='<div class="empty">まだ記録はありません。</div>';return;}
     box.innerHTML='';
-    items.slice(0,60).forEach(item=>{
+    items.slice(0,historyLimit).forEach(item=>{
       const div=document.createElement('div');
       div.className='history-item';
+      const title=item.date+'　'+(item.type==='workout'?planLabel(item.data.plan):'体組成・食事');
+      div.innerHTML=`<div class="split"><div class="history-title">${safeText(title)}</div><button class="btn danger" type="button">削除</button></div>`;
       if(item.type==='workout'){
         const w=item.data;
         const details=w.exercises.filter(e=>completedSets(e).length).map(e=>{
           const st=completedSets(e).map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}${s.rir!==''?' RIR'+s.rir:''}`).join(' / ');
           return `<div>${safeText(e.name)}：${safeText(st)}</div>`;
         }).join('');
-        div.innerHTML=`<div class="history-title">${w.date}　${planLabel(w.plan)}</div><div class="history-detail">${details||'記録あり'}</div>`;
+        div.insertAdjacentHTML('beforeend',`<div class="history-detail">${details||'記録あり'}</div>`);
       }else{
         const b=item.data;
         const vals=[
@@ -935,10 +961,29 @@
           b.calories!=null?`${b.calories}kcal`:''
         ].filter(Boolean).join(' / ');
         const source=b.source?`<div class="history-meta">取込元：${safeText(b.source)}</div>`:'';
-        div.innerHTML=`<div class="history-title">${b.date}　体組成・食事</div><div class="history-meta">${safeText(vals)}</div>${source}${b.memo?`<div class="history-detail">${safeText(b.memo)}</div>`:''}`;
+        div.insertAdjacentHTML('beforeend',`<div class="history-meta">${safeText(vals)}</div>${source}${b.memo?`<div class="history-detail">${safeText(b.memo)}</div>`:''}`);
       }
+      const remove=div.querySelector('button');
+      remove.setAttribute('aria-label',title+'を削除');
+      remove.addEventListener('click',()=>deleteHistoryItem(item,title));
       box.appendChild(div);
     });
+  }
+
+  function deleteHistoryItem(item,title){
+    if(!confirm(`「${title}」の記録を削除しますか？`)) return;
+    const key=item.type==='workout'?'workouts':'body';
+    const rows=state[key];
+    const index=rows.indexOf(item.data);
+    if(index<0) return;
+    rows.splice(index,1);
+    if(!saveState('#historyMessage')){
+      renderHistory();
+      return;
+    }
+    renderHistory();
+    if($('#reportText').value) generateReport();
+    $('#historyMessage').textContent=title+'の記録を削除しました。';
   }
 
   function avg(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;}
@@ -975,17 +1020,13 @@
     const pad={l:34,r:12,t:12,b:28}, W=cssW-pad.l-pad.r, H=cssH-pad.t-pad.b;
     ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--line');ctx.lineWidth=1;
     for(let i=0;i<4;i++){const y=pad.t+H*i/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+W,y);ctx.stroke();}
-    const series=[
-      {key:'weight',color:'#111827'},
-      {key:'waist',color:'#0f766e'},
-      {key:'fat',color:'#b45309'}
-    ];
-    series.forEach(s=>{
-      const vals=rows.map((r,i)=>r[s.key]==null?null:{i,v:r[s.key]}).filter(Boolean);
+    const theme=getComputedStyle(document.documentElement);
+    ['weight','waist','fat'].forEach(key=>{
+      const vals=rows.map((r,i)=>r[key]==null?null:{i,v:r[key]}).filter(Boolean);
       if(vals.length<2)return;
       const min=Math.min(...vals.map(x=>x.v)), max=Math.max(...vals.map(x=>x.v));
       const range=Math.max(.5,max-min);
-      ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.beginPath();
+      ctx.strokeStyle=theme.getPropertyValue('--'+key).trim();ctx.lineWidth=2;ctx.beginPath();
       vals.forEach((p,j)=>{
         const x=pad.l+W*(p.i/(rows.length-1));
         const y=pad.t+H*(1-(p.v-(min-range*.15))/(range*1.3));
@@ -1165,6 +1206,11 @@
     const url=webAppReturnUrl();
     try{await navigator.clipboard.writeText(url);$('#healthImportMessage').textContent='アプリ復帰URLをコピーしました。ショートカット末尾の「URL」または「テキスト」に貼り付けてください。';}
     catch(e){$('#healthImportMessage').textContent=`コピーできませんでした。次のURLを手動でコピーしてください：${url}`;}
+  });
+
+  $('#showMoreHistory').addEventListener('click',()=>{
+    historyLimit+=HISTORY_PAGE_SIZE;
+    renderHistory();
   });
 
   $('#generateReport').addEventListener('click',()=>{generateReport();$('#reportMessage').textContent='報告文を生成しました。';});
