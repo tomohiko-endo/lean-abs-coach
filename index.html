@@ -39,11 +39,14 @@
     .view{display:none}.view.active{display:block}
     .section-title{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:18px 2px 10px}
     .section-title h2{margin:0;font-size:18px}.section-title p{margin:0;color:var(--muted);font-size:12px}
-    .plan-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+    .plan-selector{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
     .plan-btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;font-weight:800}
     .plan-btn.active{border-color:var(--accent);background:var(--accent-soft);color:#9a3c0d}
     .exercise{margin-bottom:10px}
     .exercise-head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+    #workoutForm{counter-reset:exercise}
+    .exercise-name::before{counter-increment:exercise;content:counter(exercise) ". "}
+    #workoutForm:not(:empty) + .workout-empty{display:none}
     .exercise-name{font-weight:800;overflow-wrap:anywhere}
     .exercise-head > div{min-width:0}
     .set-row > input,.set-row > select{min-width:0}
@@ -133,7 +136,7 @@
         <h1>Lean Abs Coach</h1>
         <p>腹筋の割れた痩せマッチョをつくる記録アプリ</p>
       </div>
-      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.0.0</div></div>
+      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.1.0</div></div>
     </header>
 
     <section class="grid kpis">
@@ -148,12 +151,14 @@
         <button class="plan-btn active" data-plan="A" type="button">ジムA</button>
         <button class="plan-btn" data-plan="B" type="button">自宅B</button>
         <button class="plan-btn" data-plan="C" type="button">ジムC</button>
+        <button class="plan-btn" data-plan="extra" type="button">臨時</button>
       </div>
       <div class="card" style="margin-bottom:12px">
         <div class="field"><label for="workoutDate">実施日</label><input id="workoutDate" type="date"></div>
         <p class="hint" style="margin:10px 0 0">RIR 1〜2（あと1〜2回できる余力）が基本。初めて行う種目の重量は「テスト重量」です。回数とRIRの両方を入力したセットを記録します。</p>
       </div>
       <form id="workoutForm"></form>
+      <p class="hint workout-empty">「種目を追加」から臨時メニューを作成できます。</p>
       <details class="card">
         <summary>種目を追加</summary>
         <form id="extraForm">
@@ -285,7 +290,7 @@
       <div class="card version-card">
         <div class="split">
           <div><strong>アプリ情報</strong><div class="mini">現在のバージョンと更新内容</div></div>
-          <span class="status ok">v7.0.0</span>
+          <span class="status ok">v7.1.0</span>
         </div>
         <p class="hint">画面が古いままの場合は「最新版を確認・再読み込み」を押してください。記録データは消さず、PWAのキャッシュだけを更新します。</p>
         <div class="actions"><button id="forceUpdate" class="btn primary" type="button">最新版を確認・再読み込み</button></div>
@@ -293,7 +298,8 @@
         <details open>
           <summary>更新履歴</summary>
           <div class="changelog">
-            <div class="change-item"><div class="change-head"><span class="change-version">v7.0.0</span><span class="change-current">現在</span></div><div class="change-text">RIR入力済みのセットだけを実施扱いに変更。次回の負荷判定を改善し、レッグプレスの上限を100kgに設定。ジムA・自宅B・ジムCで追加種目を記録できます。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.1.0</span><span class="change-current">現在</span></div><div class="change-text">追加した種目を削除できるようにし、好きな種目だけを入れられる臨時メニューを追加。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.0.0</span></div><div class="change-text">RIR入力済みのセットだけを実施扱いに変更。次回の負荷判定を改善し、レッグプレスの上限を100kgに設定。ジムA・自宅B・ジムCで追加種目を記録できます。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v6.6.0</span></div><div class="change-text">トレーニング判定を改善し、全セットで上限回数を達成した場合はRIR4+を「余裕あり」として次回負荷UP候補に含めるよう修正。体組成は同じ日付の重複記録を1日1件へ自動統合し、履歴・グラフ・増量判定・報告文・直近平均が同一日の重複を数えないよう修正。既存の重複データも起動時に自動整理。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v6.5.0</span></div><div class="change-text">iOSのwebapp://ではクエリ付きデータ受け渡しが安定しないため、自動取り込み方式を見直し。ショートカットは結果をクリップボードへ保存して固定のアプリ復帰URLで戻る構成に変更。復帰時はクリップボードの自動読み取りを1回試し、iOSにブロックされた場合だけ1タップで取り込める安定運用に変更。不要になった「ショートカットの入力」設定を廃止。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v6.4.0</span></div><div class="change-text">ショートカットからアプリへ戻れても自動保存されないケースに対応するため、アプリから復帰URLをショートカット入力へ渡し、測定結果をURLに載せる方式を試験。トレーニング保存ボタンを中央配置し、下部タブ名を「今日」から「筋トレ」へ変更。</div></div>
@@ -338,7 +344,7 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'leanAbsCoach.v1';
-  const APP_VERSION = '7.0.0';
+  const APP_VERSION = '7.1.0';
 
   const plans = {
     A: [
@@ -364,8 +370,14 @@
       {name:'チェストプレス', start:80, unit:'kg', sets:2, min:8, max:12, step:5, note:'胸は維持〜成長。Aよりセット数を抑える。'},
       {name:'バイセップスカール', start:20, unit:'kg', sets:3, min:8, max:12, step:5, note:'現20kgで15/10/8。重量据え置きで3セット安定を狙う。'},
       {name:'アブドミナルトレーナー', start:25, unit:'kg', sets:3, min:10, max:15, step:5, note:'15×3達成＋RIR1〜2なら次の重量へ。'}
-    ]
+    ],
+    extra: []
   };
+
+  function planLabel(plan){
+    if(plan==='extra') return '臨時';
+    return plan==='B'?'自宅B':'ジム'+plan;
+  }
 
   let storedState;
   let state = loadState();
@@ -732,23 +744,24 @@
   function renderWorkout(){
     const form=$('#workoutForm');
     form.innerHTML='';
-    [...plans[activePlan],...extras].forEach(renderExercise);
+    plans[activePlan].forEach(ex=>renderExercise(ex));
+    extras.forEach(ex=>renderExercise(ex,true));
   }
 
-  function renderExercise(ex,ei){
+  function renderExercise(ex,isExtra=false){
     const first=initialSetValues(ex,0);
     const card=document.createElement('section');
     card.className='card exercise';
     card.innerHTML=`
       <div class="exercise-head">
         <div>
-          <div class="exercise-name">${ei+1}. ${safeText(ex.name)}</div>
+          <div class="exercise-name">${safeText(ex.name)}</div>
           <div class="exercise-target">${ex.min}〜${ex.max}回 × ${ex.sets}セット</div>
         </div>
         <span class="status">${ex.unit==='自重'?'自重':'基準 '+first.load+' '+ex.unit}</span>
       </div>
       <div class="exercise-note">${safeText(ex.note)}</div>
-      <div class="sets" data-ex="${ei}">
+      <div class="sets">
         <div class="set-row head"><span>Set</span><span>重量</span><span>回数</span><span>RIR</span></div>
       </div>`;
     const rows=card.querySelector('.sets');
@@ -758,12 +771,28 @@
       row.className='set-row';
       row.innerHTML=`
         <span class="setno">${s+1}</span>
-        <input data-kind="load" data-ex="${ei}" data-set="${s}" type="number" step="${ex.step || 1}" min="0" max="${ex.maxLoad??999}" value="${ex.unit==='自重'?0:initial.load}" ${ex.unit==='自重'?'disabled':''} aria-label="${safeText(ex.name)} セット${s+1} 重量">
-        <input data-kind="reps" data-ex="${ei}" data-set="${s}" type="number" inputmode="numeric" min="0" max="50" value="${initial.reps}" placeholder="${ex.min}" aria-label="${safeText(ex.name)} セット${s+1} 回数">
-        <select data-kind="rir" data-ex="${ei}" data-set="${s}" aria-label="${safeText(ex.name)} セット${s+1} RIR">
+        <input data-kind="load" data-set="${s}" type="number" step="${ex.step || 1}" min="0" max="${ex.maxLoad??999}" value="${ex.unit==='自重'?0:initial.load}" ${ex.unit==='自重'?'disabled':''} aria-label="${safeText(ex.name)} セット${s+1} 重量">
+        <input data-kind="reps" data-set="${s}" type="number" inputmode="numeric" min="0" max="50" value="${initial.reps}" placeholder="${ex.min}" aria-label="${safeText(ex.name)} セット${s+1} 回数">
+        <select data-kind="rir" data-set="${s}" aria-label="${safeText(ex.name)} セット${s+1} RIR">
           <option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4+</option>
         </select>`;
       rows.appendChild(row);
+    }
+    if(isExtra){
+      const remove=document.createElement('button');
+      remove.type='button';
+      remove.className='btn danger';
+      remove.textContent='削除';
+      remove.setAttribute('aria-label',ex.name+'を削除');
+      remove.addEventListener('click',()=>{
+        extras=extras.filter(item=>item!==ex);
+        card.remove();
+        $('#extraMessage').textContent=ex.name+'を削除しました。';
+      });
+      const actions=document.createElement('div');
+      actions.className='actions';
+      actions.appendChild(remove);
+      card.appendChild(actions);
     }
     $('#workoutForm').appendChild(card);
   }
@@ -834,6 +863,7 @@
   }
 
   function collectWorkout(){
+    const cards=$('#workoutForm').children;
     return {
       id:Date.now(),
       date:$('#workoutDate').value || today(),
@@ -842,7 +872,7 @@
         name:ex.name, unit:ex.unit, min:ex.min, max:ex.max, step:ex.step,
         ...(ex.maxLoad==null?{}:{maxLoad:ex.maxLoad}),
         sets:Array.from({length:ex.sets},(_,s)=>{
-          const value=kind=>$('[data-kind="'+kind+'"][data-ex="'+ei+'"][data-set="'+s+'"]').value;
+          const value=kind=>cards[ei].querySelector('[data-kind="'+kind+'"][data-set="'+s+'"]').value;
           return normalizeRecordedSet(ex,value('load'),value('reps'),value('rir')).set;
         })
       })).filter(ex=>completedSets(ex).length)
@@ -894,7 +924,7 @@
           const st=completedSets(e).map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}${s.rir!==''?' RIR'+s.rir:''}`).join(' / ');
           return `<div>${safeText(e.name)}：${safeText(st)}</div>`;
         }).join('');
-        div.innerHTML=`<div class="history-title">${w.date}　${w.plan==='B'?'自宅B':'ジム'+w.plan}</div><div class="history-detail">${details||'記録あり'}</div>`;
+        div.innerHTML=`<div class="history-title">${w.date}　${planLabel(w.plan)}</div><div class="history-detail">${details||'記録あり'}</div>`;
       }else{
         const b=item.data;
         const vals=[
@@ -972,7 +1002,7 @@
     const lines=['【トレーニング・体組成報告】'];
     const latestW=state.workouts[state.workouts.length-1];
     if(latestW){
-      lines.push(`${latestW.date} / ${latestW.plan==='B'?'自宅B':'ジム'+latestW.plan}`);
+      lines.push(`${latestW.date} / ${planLabel(latestW.plan)}`);
       latestW.exercises.forEach(e=>{
         const done=completedSets(e);
         if(!done.length)return;
@@ -1063,7 +1093,7 @@
       return;
     }
     extras.push(ex);
-    renderExercise(ex,plans[activePlan].length+extras.length-1);
+    renderExercise(ex,true);
     message.textContent=`${ex.name}を追加しました。`;
   });
   $('#workoutDate').addEventListener('change',()=>{
@@ -1088,11 +1118,16 @@
 
   $('#saveWorkout').addEventListener('click',()=>{
     const w=collectWorkout();
-    if(!w.exercises.some(e=>completedSets(e).length)){$('#workoutMessage').textContent='回数とRIRを1セット以上入力してください。';return;}
+    if(!w.exercises.length){
+      $('#workoutMessage').textContent=plans[activePlan].length || extras.length
+        ? '回数とRIRを1セット以上入力してください。'
+        : '先に種目を追加してください。';
+      return;
+    }
     state.workouts.push(w);
     if(!saveState('#workoutMessage')) return;
     renderHistory();
-    $('#workoutMessage').textContent=`${w.date} の${w.plan==='B'?'自宅B':'ジム'+w.plan}を保存しました。`;
+    $('#workoutMessage').textContent=`${w.date} の${planLabel(w.plan)}を保存しました。`;
   });
 
   $('#bodyForm').addEventListener('submit',e=>{

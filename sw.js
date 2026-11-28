@@ -1,4 +1,4 @@
-const APP_VERSION = '7.0.0';
+const APP_VERSION = '7.1.0';
 const CACHE_NAME = `lean-abs-coach-v${APP_VERSION}`;
 const indexUrl = new URL('./index.html', self.registration.scope);
 const startUrl = new URL('./', self.registration.scope);
