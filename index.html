@@ -73,11 +73,11 @@
     }
     .date-control:focus-within{outline:2px solid var(--focus);outline-offset:2px}
     .date-control::after{content:"";pointer-events:none;flex:none;width:15px;height:14px;border:1.5px solid var(--muted);border-top-width:4px;border-radius:3px}
-    .date-control #workoutDate{
+    .date-control input[type="date"]{
       position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:100%;min-height:0;
       box-sizing:border-box;margin:0;padding:0;border:0;opacity:0;cursor:pointer
     }
-    #workoutDate::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;cursor:pointer}
+    .date-control input[type="date"]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;cursor:pointer}
     .exercise{margin-bottom:12px}
     .exercise-head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
     #workoutForm{counter-reset:exercise}
@@ -190,7 +190,7 @@
         <h1>Lean Abs Coach</h1>
         <p>腹筋の割れた痩せマッチョをつくる記録アプリ</p>
       </div>
-      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.3.0</div></div>
+      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.4.0</div></div>
     </header>
 
     <section class="grid kpis">
@@ -211,7 +211,7 @@
         <div class="workout-date">
           <label for="workoutDate">実施日</label>
           <div class="date-control">
-            <span id="workoutDateDisplay" aria-hidden="true"></span>
+            <span class="date-value" aria-hidden="true"></span>
             <input id="workoutDate" type="date">
           </div>
         </div>
@@ -273,7 +273,13 @@
       </div>
       <div class="card">
         <form id="bodyForm" class="form-grid">
-          <div class="field wide"><label for="bodyDate">日付</label><input id="bodyDate" type="date"></div>
+          <div class="field wide">
+            <label for="bodyDate">日付</label>
+            <div class="date-control">
+              <span class="date-value" aria-hidden="true"></span>
+              <input id="bodyDate" type="date">
+            </div>
+          </div>
           <div class="field"><label for="weight">体重 kg</label><input id="weight" type="number" inputmode="decimal" step="0.1" min="35" max="150" placeholder="60.5"></div>
           <div class="field"><label for="waist">腹囲 cm</label><input id="waist" type="number" inputmode="decimal" step="0.1" min="50" max="150" placeholder="任意"></div>
           <div class="field"><label for="fat">体脂肪率 %</label><input id="fat" type="number" inputmode="decimal" step="0.1" min="3" max="50" placeholder="15.0"></div>
@@ -314,11 +320,12 @@
     <section id="view-report" class="view" aria-labelledby="tab-report">
       <div class="section-title"><div><h2>ChatGPTへ報告</h2><p>直近の記録をまとめて貼り付け</p></div></div>
       <div class="card">
-        <p class="hint" style="margin-top:0">「報告文を生成」で、最新トレーニング・直近の体重推移・食事・次回負荷候補を1つの文章にします。自動でこの会話を読み書きする機能は、ブラウザにAPIキーを保存すると危険なため入れていません。</p>
+        <p class="hint" style="margin-top:0">前回の「報告済みにする」以降に保存・更新した記録をまとめます。初回は全履歴が対象です。報告を送ったら「報告済みにする」を押してください。</p>
         <div class="actions">
           <button id="generateReport" class="btn primary" type="button">報告文を生成</button>
           <button id="copyReport" class="btn soft" type="button">コピー</button>
           <button id="shareReport" class="btn" type="button">共有</button>
+          <button id="markReport" class="btn" type="button" disabled>報告済みにする</button>
         </div>
         <textarea id="reportText" class="report" readonly placeholder="ここに報告文が生成されます"></textarea>
         <div id="reportMessage" class="msg" aria-live="polite"></div>
@@ -354,7 +361,7 @@
       <div class="card version-card">
         <div class="split">
           <div><strong>アプリ情報</strong><div class="mini">現在のバージョンと更新内容</div></div>
-          <span class="status ok">v7.3.0</span>
+          <span class="status ok">v7.4.0</span>
         </div>
         <p class="hint">画面が古いままの場合は「最新版を確認・再読み込み」を押してください。記録データは消さず、PWAのキャッシュだけを更新します。</p>
         <div class="actions"><button id="forceUpdate" class="btn primary" type="button">最新版を確認・再読み込み</button></div>
@@ -362,7 +369,9 @@
         <details open>
           <summary>更新履歴</summary>
           <div class="changelog">
-            <div class="change-item"><div class="change-head"><span class="change-version">v7.3.0</span><span class="change-current">現在</span></div><div class="change-text">実施日の表示枠を作り直し、ヘッダー・指標・種目カード・下部ナビのデザインを刷新。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.4.0</span><span class="change-current">現在</span></div><div class="change-text">前回の報告以降に保存・更新した筋トレと体組成の全記録を報告できます。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.3.1</span></div><div class="change-text">体組成の日付欄がカードの内側に収まるように修正。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.3.0</span></div><div class="change-text">実施日の表示枠を作り直し、ヘッダー・指標・種目カード・下部ナビのデザインを刷新。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.2.0</span></div><div class="change-text">履歴の個別削除を追加。実施日欄のはみ出しを修正し、全画面の配色と余白を更新。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.1.0</span></div><div class="change-text">追加した種目を削除できるようにし、好きな種目だけを入れられる臨時メニューを追加。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.0.0</span></div><div class="change-text">RIR入力済みのセットだけを実施扱いに変更。次回の負荷判定を改善し、レッグプレスの上限を100kgに設定。ジムA・自宅B・ジムCで追加種目を記録できます。</div></div>
@@ -410,7 +419,7 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'leanAbsCoach.v1';
-  const APP_VERSION = '7.3.0';
+  const APP_VERSION = '7.4.0';
 
   const plans = {
     A: [
@@ -451,6 +460,7 @@
   let extras = [];
   const HISTORY_PAGE_SIZE = 60;
   let historyLimit = HISTORY_PAGE_SIZE;
+  let reportPreviewRevision = null;
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
@@ -487,6 +497,7 @@
       if(String(src.memo||'').trim()) row.memo=String(src.memo).trim();
       row.source=mergeSources(row.source,src.source);
       if(src.importedAt) row.importedAt=src.importedAt;
+      if(src.reportRevision>0) row.reportRevision=Math.max(row.reportRevision||0,src.reportRevision);
       if((src.id||0) >= (row.id||0)) row.id=src.id||row.id;
     });
     return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
@@ -501,6 +512,11 @@
     if(typeof base.settings.rememberLast!=='boolean') base.settings.rememberLast=true;
     if(!base.settings.exerciseDefaults || typeof base.settings.exerciseDefaults!=='object') base.settings.exerciseDefaults={};
     return base;
+  }
+
+  function markRecordChanged(record){
+    state.reportRevision=(state.reportRevision||0)+1;
+    record.reportRevision=state.reportRevision;
   }
 
   function parseState(raw){
@@ -649,9 +665,13 @@
         row={id:Date.now()+created,date:data.date,weight:null,waist:null,fat:null,muscle:null,calories:null,protein:null,fatGram:null,carbs:null,memo:''};
         created++;
       }
+      const source=mergeSources(row.source,'HealthPlanet→Appleヘルスケア');
+      if(index<0 || source!==row.source ||
+         (data.weight!==null && data.weight!==row.weight) ||
+         (data.fat!==null && data.fat!==row.fat)) markRecordChanged(row);
       if(data.weight!==null){ row.weight=data.weight; weightCount++; }
       if(data.fat!==null){ row.fat=data.fat; fatCount++; }
-      row.source=mergeSources(row.source,'HealthPlanet→Appleヘルスケア');
+      row.source=source;
       row.importedAt=new Date().toISOString();
       if(index<0) state.body.push(row);
       lastRow=row;
@@ -661,6 +681,7 @@
 
     if(lastRow){
       $('#bodyDate').value=lastRow.date;
+      renderDateControl($('#bodyDate'));
       $('#weight').value=lastRow.weight??''; $('#waist').value=lastRow.waist??''; $('#fat').value=lastRow.fat??''; $('#muscle').value=lastRow.muscle??'';
       $('#calories').value=lastRow.calories??''; $('#protein').value=lastRow.protein??''; $('#fatGram').value=lastRow.fatGram??''; $('#carbs').value=lastRow.carbs??''; $('#memo').value=lastRow.memo||'';
     }
@@ -1086,56 +1107,56 @@
   }
 
   function generateReport(){
+    const through=state.reportThrough??-1;
+    const pending=row=>(row.reportRevision??0)>through;
+    const workouts=state.workouts.filter(pending).sort((a,b)=>a.date.localeCompare(b.date));
+    const body=consolidateBodyRows(state.body);
+    const measurements=body.filter(pending);
+    const hasRecords=workouts.length>0 || measurements.length>0;
+    reportPreviewRevision=hasRecords?(state.reportRevision||0):null;
+    $('#markReport').disabled=!hasRecords;
+    if(!hasRecords){
+      $('#reportText').value='';
+      return false;
+    }
+
     const lines=['【トレーニング・体組成報告】'];
-    const latestW=state.workouts[state.workouts.length-1];
-    if(latestW){
-      lines.push(`${latestW.date} / ${planLabel(latestW.plan)}`);
-      latestW.exercises.forEach(e=>{
+    if(workouts.length) lines.push('', '【トレーニング】');
+    workouts.forEach(w=>{
+      lines.push(`${w.date} / ${planLabel(w.plan)}`);
+      w.exercises.forEach(e=>{
         const done=completedSets(e);
         if(!done.length)return;
-        const sets=done.map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}${s.rir!==''?'(RIR'+s.rir+')':''}`).join(', ');
+        const sets=done.map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}(RIR${s.rir})`).join(', ');
         lines.push(`・${e.name}: ${sets}`);
         lines.push(`  → ${recommendation(e)}`);
       });
-    }else lines.push('トレーニング記録なし');
+    });
 
-    const body=consolidateBodyRows(state.body);
-    if(body.length){
-      const latest=body[body.length-1];
-      lines.push('', '【最新の体組成・食事】');
+    if(measurements.length) lines.push('', '【体組成・食事】');
+    measurements.forEach(row=>{
       const vals=[
-        latest.weight!=null?`体重 ${latest.weight}kg`:'',
-        latest.waist!=null?`腹囲 ${latest.waist}cm`:'',
-        latest.fat!=null?`体脂肪率 ${latest.fat}%`:'',
-        latest.muscle!=null?`筋肉量 ${latest.muscle}kg`:'',
-        latest.calories!=null?`摂取 ${latest.calories}kcal`:'',
-        latest.protein!=null?`P ${latest.protein}g`:'',
-        latest.fatGram!=null?`F ${latest.fatGram}g`:'',
-        latest.carbs!=null?`C ${latest.carbs}g`:''
+        row.weight!=null?`体重 ${row.weight}kg`:'',
+        row.waist!=null?`腹囲 ${row.waist}cm`:'',
+        row.fat!=null?`体脂肪率 ${row.fat}%`:'',
+        row.muscle!=null?`筋肉量 ${row.muscle}kg`:'',
+        row.calories!=null?`摂取 ${row.calories}kcal`:'',
+        row.protein!=null?`P ${row.protein}g`:'',
+        row.fatGram!=null?`F ${row.fatGram}g`:'',
+        row.carbs!=null?`C ${row.carbs}g`:''
       ].filter(Boolean);
-      lines.push(`${latest.date}: ${vals.join(' / ')}`);
-      if(latest.source) lines.push(`取込元: ${latest.source}`);
+      lines.push(vals.length?`${row.date}: ${vals.join(' / ')}`:row.date);
+      if(row.source) lines.push(`取込元: ${row.source}`);
+      if(row.memo) lines.push(`メモ: ${row.memo}`);
+    });
+    if(measurements.length){
       const weights=body.filter(x=>x.weight!=null).slice(-7).map(x=>x.weight);
       if(weights.length>=2) lines.push(`直近${weights.length}件の平均体重: ${avg(weights).toFixed(2)}kg`);
-      if(latest.memo) lines.push(`メモ: ${latest.memo}`);
-
-      const recent=body.filter(x=>x.weight!=null || x.fat!=null || x.waist!=null || x.muscle!=null).slice(-7);
-      if(recent.length){
-        lines.push('', '【直近の体組成推移】');
-        recent.forEach(r=>{
-          const rv=[
-            r.weight!=null?`${r.weight}kg`:'',
-            r.fat!=null?`体脂肪 ${r.fat}%`:'',
-            r.waist!=null?`腹囲 ${r.waist}cm`:'',
-            r.muscle!=null?`筋肉量 ${r.muscle}kg`:''
-          ].filter(Boolean).join(' / ');
-          lines.push(`・${r.date}: ${rv}${r.source?' ['+r.source+']':''}`);
-        });
-      }
     }
     lines.push('', '目標：腹筋の割れた痩せマッチョ。現在は筋肉量を増やしつつ体脂肪増加を抑えるリーンバルク。');
     lines.push('この記録を見て、①次回各種目の重量/回数 ②摂取カロリー ③必要ならメニュー変更 を指示してください。');
     $('#reportText').value=lines.join('\n');
+    return true;
   }
 
   const extraChoices=[...uniqueExercises(), ...['アダクション','アブダクション'].map(name=>({
@@ -1183,14 +1204,20 @@
     renderExercise(ex,true);
     message.textContent=`${ex.name}を追加しました。`;
   });
-  function renderWorkoutDate(){
-    const value=$('#workoutDate').value;
-    $('#workoutDateDisplay').textContent=value?value.replaceAll('-','/'):'日付を選択';
+  function renderDateControl(input){
+    input.parentElement.querySelector('.date-value').textContent=
+      input.value?input.value.replaceAll('-','/'):'日付を選択';
   }
 
-  $('#workoutDate').addEventListener('input',renderWorkoutDate);
+  $$('.date-control input').forEach(input=>{
+    const update=()=>renderDateControl(input);
+    input.addEventListener('input',update);
+    input.addEventListener('change',update);
+    input.value=today();
+    update();
+  });
+
   $('#workoutDate').addEventListener('change',()=>{
-    renderWorkoutDate();
     if(!extras.length) return;
     $('#workoutForm').querySelectorAll('.exercise').forEach((card,index)=>{
       if(index>=plans[activePlan].length) card.remove();
@@ -1218,6 +1245,7 @@
         : '先に種目を追加してください。';
       return;
     }
+    markRecordChanged(w);
     state.workouts.push(w);
     if(!saveState('#workoutMessage')) return;
     renderHistory();
@@ -1243,8 +1271,10 @@
       if(item.memo) row.memo=item.memo;
       row.source=mergeSources(row.source,'手入力');
       row.id=Math.max(row.id||0,item.id);
+      markRecordChanged(row);
       state.body[existingIndex]=row;
     }else{
+      markRecordChanged(item);
       state.body.push(item);
     }
     state.body=consolidateBodyRows(state.body);
@@ -1266,15 +1296,29 @@
     renderHistory();
   });
 
-  $('#generateReport').addEventListener('click',()=>{generateReport();$('#reportMessage').textContent='報告文を生成しました。';});
+  function generateReportMessage(){
+    const generated=generateReport();
+    $('#reportMessage').textContent=generated?'報告文を生成しました。':'報告する新しい記録はありません。';
+    return generated;
+  }
+
+  $('#generateReport').addEventListener('click',generateReportMessage);
+  $('#markReport').addEventListener('click',()=>{
+    if(reportPreviewRevision===null) return;
+    state.reportThrough=reportPreviewRevision;
+    if(!saveState('#reportMessage')) return;
+    reportPreviewRevision=null;
+    $('#markReport').disabled=true;
+    $('#reportMessage').textContent='表示中の記録を報告済みにしました。';
+  });
   $('#copyReport').addEventListener('click',async()=>{
     const text=$('#reportText').value;
-    if(!text){generateReport();}
+    if(!text && !generateReportMessage()) return;
     try{await navigator.clipboard.writeText($('#reportText').value);$('#reportMessage').textContent='コピーしました。このチャットに貼り付けてください。';}
     catch(e){$('#reportText').select();document.execCommand('copy');$('#reportMessage').textContent='コピーしました。';}
   });
   $('#shareReport').addEventListener('click',async()=>{
-    if(!$('#reportText').value)generateReport();
+    if(!$('#reportText').value && !generateReportMessage()) return;
     if(navigator.share){
       try{await navigator.share({title:'Lean Abs Coach 報告',text:$('#reportText').value});}
       catch(e){}
@@ -1314,6 +1358,7 @@
         if(!x||!Array.isArray(x.workouts)||!Array.isArray(x.body))throw new Error();
         state=normalizeState(x);
         if(!saveState('#settingsMessage',true)) return;
+        if($('#reportText').value) generateReport();
         renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='バックアップを読み込みました。';
       }catch(err){$('#settingsMessage').textContent='対応したJSONではありません。';}
     };
@@ -1323,13 +1368,11 @@
     if(confirm('トレーニング・体組成の全記録を削除します。よろしいですか？')){
       state=normalizeState({workouts:[],body:[]});
       if(!saveState('#settingsMessage',true)) return;
+      if($('#reportText').value) generateReport();
       renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='全データを削除しました。';
     }
   });
 
-  $('#workoutDate').value=today();
-  renderWorkoutDate();
-  $('#bodyDate').value=today();
   renderWorkout();renderWorkoutDefaults();renderHistory();assessBulk();
   const returnUrlPreview=$('#returnUrlPreview');
   if(returnUrlPreview) returnUrlPreview.textContent=webAppReturnUrl();
