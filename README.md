@@ -1,39 +1,82 @@
-# Lean Abs Coach — iPhone / PWA 完全対応版 v2.0
+# Lean Abs Coach
 
-このフォルダは、GitHub Pages などの HTTPS 静的ホスティングへそのまま配置できるPWAです。
+iPhoneのホーム画面から使う、リーンバルク向けの個人用トレーニング・体組成記録PWAです。
 
-## 追加したPWA対応
-- iPhone用 `apple-touch-icon` 180×180
-- PWA用 192×192 / 512×512 / maskable 512×512 アイコン
-- iOS standalone / status bar / safe-area 対応
-- Web App Manifest 強化（id / scope / orientation / categories）
-- Service Worker によるオフライン起動
-- 更新確認・新バージョン反映処理
-- Android等のインストールプロンプト対応
-- iPhoneではアプリ内に「共有 → ホーム画面に追加」の案内を表示
-- ダークモード対応
+現在のアプリバージョン: **v7.0.0**
 
-## GitHub Pages への公開手順
-1. GitHubで `lean-abs-coach` などの Public repository を新規作成。
-2. このZIPを解凍し、中のファイルを「フォルダごとではなく中身すべて」リポジトリ直下へアップロード。
-3. GitHubの `Settings` → `Pages`。
-4. `Build and deployment` → Source: `Deploy from a branch`。
-5. Branch: `main` / Folder: `/ (root)` → `Save`。
-6. 数分後に `https://ユーザー名.github.io/lean-abs-coach/` 形式のURLが発行されます。
+## 目的
 
-## iPhoneへのインストール
-1. 発行されたURLを **Safari** で開く。
-2. Safariの共有ボタン（□↑）をタップ。
-3. `ホーム画面に追加` を選択。
-4. `追加`。
-5. ホーム画面の `Lean Abs` アイコンから起動。
+目標は「腹筋の割れた痩せマッチョ」。
+筋肉量を増やしつつ、体脂肪の増加を抑えるために以下を管理します。
 
-ホーム画面から起動したときは、Safariのアドレスバーが消え、独立アプリとして表示されます。
+- ジムA / 自宅B / ジムC のトレーニング
+- 重量、回数、RIR
+- 次回の負荷・回数提案
+- 体重、体脂肪、腹囲、食事
+- HealthPlanet → Appleヘルスケア連携
+- 履歴、グラフ、ChatGPT報告文
+- JSON/CSVバックアップ
 
-## データ保存
-トレーニング・体組成データは端末内のブラウザストレージ（localStorage）に保存されます。GitHubへ記録データがアップロードされることはありません。
+## 技術構成
 
-機種変更・Safariデータ削除に備えて、アプリの `設定 → JSONバックアップ` を定期的に利用してください。
+ビルド不要の静的PWAです。
 
-## ChatGPTとの連携
-現版はAPIキーを端末のJavaScriptへ埋め込まず、安全性を優先しています。`報告` タブで文章を生成し、コピーまたは共有してChatGPTへ送れます。
+- `index.html` — アプリ本体
+- `sw.js` — Service Worker
+- `update.html` — キャッシュ強制更新
+- `manifest.webmanifest` — PWA設定（既存GitHubリポジトリ）
+- `icon.svg` — アプリアイコン（既存GitHubリポジトリ）
+- `AGENTS.md` — Codex向け開発ルール
+- `CHANGELOG.md` — 更新履歴
+- `TEST_PLAN.md` — 回帰テスト仕様
+- `tests/workout-logic.test.js` — 主要ロジックの自動テスト
+
+## データ
+
+ユーザーデータはブラウザのlocalStorageに保存します。
+
+**互換性上もっとも重要な値:**
+
+```js
+const STORAGE_KEY = 'leanAbsCoach.v1';
+```
+
+このキーはバージョンアップしても変更しません。
+
+## ローカル確認
+
+静的Webサーバーで開きます。
+
+例:
+
+```bash
+python3 -m http.server 8000
+```
+
+ブラウザで `http://localhost:8000/` を開きます。
+
+主要ロジックのテスト:
+
+```bash
+node tests/workout-logic.test.js
+```
+
+## GitHub Pages
+
+本番はGitHub Pagesで配信し、iPhoneでは「ホーム画面に追加」したPWAとして使います。
+
+更新時は `APP_VERSION` と Service Worker のキャッシュ名を必ず更新し、`update.html` 経由で古いPWAキャッシュを削除できる状態を維持します。
+
+## Codexでの開発
+
+最初に必ず `AGENTS.md` を読んでください。
+特に以下は破壊禁止です。
+
+- `leanAbsCoach.v1` のlocalStorage互換性
+- RIR未入力 = 未実施
+- レッグプレス100kg上限
+- ディップスは負荷式
+- HealthPlanet取り込みは体組成タブのみ
+- 同日体組成データの統合
+
+変更後は `TEST_PLAN.md` の回帰項目を確認してください。
