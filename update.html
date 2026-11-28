@@ -22,7 +22,7 @@
       if(registration) await registration.update();
     }
     el.textContent='最新版を開きます…';
-    setTimeout(()=>location.replace('./?_appv=7.0.0&_refresh='+Date.now()),400);
+    setTimeout(()=>location.replace('./?_appv=7.1.0&_refresh='+Date.now()),400);
   }catch(e){
     el.textContent='最新版を確認できませんでした。通信できる状態で再読み込みしてください。';
   }
