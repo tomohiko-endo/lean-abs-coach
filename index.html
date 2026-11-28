@@ -47,6 +47,7 @@
     .exercise-name{font-weight:800;overflow-wrap:anywhere}
     .exercise-head > div{min-width:0}
     .set-row > input,.set-row > select{min-width:0}
+    #extraFields{border:0;margin:0;padding:0;min-width:0}
     #extraFields[hidden]{display:none}
     .exercise-target{font-size:12px;color:var(--muted);margin-top:2px}
     .exercise-note{font-size:12px;color:var(--muted);line-height:1.5;margin:7px 0}
@@ -157,14 +158,14 @@
         <summary>種目を追加</summary>
         <form id="extraForm">
           <div class="field"><label for="extraChoice">追加する種目</label><select id="extraChoice"></select></div>
-          <div id="extraFields" class="form-grid" hidden>
+          <fieldset id="extraFields" class="form-grid" hidden disabled>
             <div class="field wide"><label for="extraName">種目名</label><input id="extraName" maxlength="60"></div>
             <div class="field"><label for="extraUnit">単位</label><select id="extraUnit"><option>kg</option><option>kg/片手</option><option>自重</option></select></div>
             <div class="field"><label for="extraSets">セット数</label><input id="extraSets" type="number" min="1" max="20" value="3"></div>
             <div class="field"><label for="extraMin">目標回数の下限</label><input id="extraMin" type="number" min="1" max="50" value="8"></div>
             <div class="field"><label for="extraMax">目標回数の上限</label><input id="extraMax" type="number" min="1" max="50" value="12"></div>
             <div class="field"><label for="extraStep">重量刻み</label><input id="extraStep" type="number" min="0.01" max="999" step="0.01" value="1"></div>
-          </div>
+          </fieldset>
           <div class="actions"><button class="btn soft" type="submit">追加</button></div>
           <div id="extraMessage" class="msg" aria-live="polite"></div>
         </form>
@@ -366,10 +367,10 @@
     ]
   };
 
+  let storedState;
   let state = loadState();
   let activePlan = 'A';
   let extras = [];
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
@@ -422,14 +423,40 @@
     return base;
   }
 
-  function loadState(){
+  function parseState(raw){
     try{
-      const x=JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const x=JSON.parse(raw);
       if(x && Array.isArray(x.workouts) && Array.isArray(x.body)) return normalizeState(x);
     }catch(e){}
     return normalizeState({workouts:[], body:[]});
   }
-  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  function loadState(){
+    try{ storedState=localStorage.getItem(STORAGE_KEY); }catch(e){}
+    return parseState(storedState);
+  }
+
+  function saveState(messageId, replaceInvalid=false){
+    try{
+      if(localStorage.getItem(STORAGE_KEY)!==storedState){
+        state=parseState(storedState);
+        $(messageId).textContent='別の画面で記録が更新されたため保存を中止しました。入力内容を控えてから再読み込みしてください。';
+        return false;
+      }
+      if(storedState!==null && !replaceInvalid){
+        const previous=JSON.parse(storedState);
+        if(!Array.isArray(previous?.workouts) || !Array.isArray(previous?.body)) throw new Error();
+      }
+      const next=JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY,next);
+      storedState=next;
+      return true;
+    }catch(e){
+      state=parseState(storedState);
+      $(messageId).textContent='記録を保存できませんでした。既存データを保持しています。';
+      return false;
+    }
+  }
 
   const HEALTH_SHORTCUT_NAME = 'Lean Abs Health Import';
   const HEALTH_PENDING_KEY = 'leanAbsCoach.healthImportPending';
@@ -550,7 +577,7 @@
       lastRow=row;
     }
     state.body=consolidateBodyRows(state.body);
-    saveState();
+    if(!saveState('#healthImportMessage')) return false;
 
     if(lastRow){
       $('#bodyDate').value=lastRow.date;
@@ -593,8 +620,7 @@
       const text=await navigator.clipboard.readText();
       const items=parseHealthPayloads(text);
       if(!items.length) throw new Error('format');
-      mergeHealthMeasurements(items);
-      return true;
+      return mergeHealthMeasurements(items);
     }catch(e){
       activateView('body');
       const msg=$('#healthImportMessage');
@@ -653,23 +679,23 @@
 
   async function forceAppUpdate(){
     const msg=$('#updateMessage');
-    if(msg) msg.textContent='最新版を確認しています…';
+    if(!navigator.onLine){
+      msg.textContent='オフラインです。通信できる状態で最新版を確認してください。';
+      return;
+    }
+    msg.textContent='最新版を確認しています…';
     try{
       if('serviceWorker' in navigator){
-        const regs=await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(r=>r.unregister()));
+        const registration=await navigator.serviceWorker.getRegistration(location.href);
+        if(registration) await registration.update();
       }
-      if('caches' in window){
-        const keys=await caches.keys();
-        await Promise.all(keys.filter(k=>k.startsWith('lean-abs-coach')).map(k=>caches.delete(k)));
-      }
-      if(msg) msg.textContent='キャッシュを更新しました。再読み込みします。';
+      if(msg) msg.textContent='最新版を読み込みます。';
       const u=new URL(location.href);
       u.searchParams.set('_appv',APP_VERSION);
       u.searchParams.set('_refresh',Date.now());
       setTimeout(()=>location.replace(u.toString()),250);
     }catch(e){
-      if(msg) msg.textContent='自動更新に失敗しました。Safariでページを再読み込みしてください。';
+      if(msg) msg.textContent='最新版を確認できませんでした。通信できる状態で再試行してください。';
     }
   }
 
@@ -784,7 +810,10 @@
       };
     });
     state.settings.exerciseDefaults=next;
-    saveState();
+    if(!saveState('#defaultsMessage')){
+      $('#rememberLast').checked=state.settings.rememberLast;
+      return;
+    }
     renderWorkout();
     $('#defaultsMessage').textContent=state.settings.rememberLast
       ? '保存しました。次回は前回の各セットの重量・回数を自動入力します。'
@@ -816,7 +845,7 @@
           const value=kind=>$('[data-kind="'+kind+'"][data-ex="'+ei+'"][data-set="'+s+'"]').value;
           return normalizeRecordedSet(ex,value('load'),value('reps'),value('rir')).set;
         })
-      }))
+      })).filter(ex=>completedSets(ex).length)
     };
   }
 
@@ -998,7 +1027,9 @@
   extraChoices.forEach((ex,index)=>$('#extraChoice').add(new Option(ex.name,String(index))));
   $('#extraChoice').add(new Option('自由入力','custom'));
   $('#extraChoice').addEventListener('change',()=>{
-    $('#extraFields').hidden=$('#extraChoice').value!=='custom';
+    const custom=$('#extraChoice').value==='custom';
+    $('#extraFields').hidden=!custom;
+    $('#extraFields').disabled=!custom;
   });
   $('#extraUnit').addEventListener('change',()=>{
     $('#extraStep').disabled=$('#extraUnit').value==='自重';
@@ -1058,7 +1089,9 @@
   $('#saveWorkout').addEventListener('click',()=>{
     const w=collectWorkout();
     if(!w.exercises.some(e=>completedSets(e).length)){$('#workoutMessage').textContent='回数とRIRを1セット以上入力してください。';return;}
-    state.workouts.push(w); saveState(); renderHistory();
+    state.workouts.push(w);
+    if(!saveState('#workoutMessage')) return;
+    renderHistory();
     $('#workoutMessage').textContent=`${w.date} の${w.plan==='B'?'自宅B':'ジム'+w.plan}を保存しました。`;
   });
 
@@ -1085,7 +1118,8 @@
     }else{
       state.body.push(item);
     }
-    state.body=consolidateBodyRows(state.body); saveState();
+    state.body=consolidateBodyRows(state.body);
+    if(!saveState('#bodyMessage')) return;
     $('#bodyMessage').textContent=`${item.date} のデータを${existingIndex>=0?'更新':'保存'}しました。`;
     drawChart();assessBulk();renderHistory();
   });
@@ -1120,7 +1154,10 @@
   $('#saveWorkoutDefaults').addEventListener('click',saveWorkoutDefaults);
   $('#rememberLast').addEventListener('change',()=>{
     state.settings.rememberLast=$('#rememberLast').checked;
-    saveState();
+    if(!saveState('#defaultsMessage')){
+      $('#rememberLast').checked=state.settings.rememberLast;
+      return;
+    }
     renderWorkout();
     $('#defaultsMessage').textContent=state.settings.rememberLast?'前回値の自動入力をONにしました。':'前回値の自動入力をOFFにしました。';
   });
@@ -1141,14 +1178,18 @@
       try{
         const x=JSON.parse(String(reader.result));
         if(!x||!Array.isArray(x.workouts)||!Array.isArray(x.body))throw new Error();
-        state=normalizeState(x);saveState();renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='バックアップを読み込みました。';
+        state=normalizeState(x);
+        if(!saveState('#settingsMessage',true)) return;
+        renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='バックアップを読み込みました。';
       }catch(err){$('#settingsMessage').textContent='対応したJSONではありません。';}
     };
     reader.readAsText(file);e.target.value='';
   });
   $('#clearData').addEventListener('click',()=>{
     if(confirm('トレーニング・体組成の全記録を削除します。よろしいですか？')){
-      state=normalizeState({workouts:[],body:[]});saveState();renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='全データを削除しました。';
+      state=normalizeState({workouts:[],body:[]});
+      if(!saveState('#settingsMessage',true)) return;
+      renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='全データを削除しました。';
     }
   });
 
