@@ -44,11 +44,15 @@
     .plan-btn.active{border-color:var(--accent);background:var(--accent-soft);color:#9a3c0d}
     .exercise{margin-bottom:10px}
     .exercise-head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
-    .exercise-name{font-weight:800}
+    .exercise-name{font-weight:800;overflow-wrap:anywhere}
+    .exercise-head > div{min-width:0}
+    .set-row > input,.set-row > select{min-width:0}
+    #extraFields{border:0;margin:0;padding:0;min-width:0}
+    #extraFields[hidden]{display:none}
     .exercise-target{font-size:12px;color:var(--muted);margin-top:2px}
     .exercise-note{font-size:12px;color:var(--muted);line-height:1.5;margin:7px 0}
     .sets{display:grid;gap:7px}
-    .set-row{display:grid;grid-template-columns:34px minmax(72px,1fr) minmax(62px,1fr) minmax(62px,.8fr);gap:7px;align-items:center}
+    .set-row{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:7px;align-items:center}
     .set-row.head{font-size:11px;color:var(--muted)}
     .setno{font-weight:800;text-align:center}
     input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:10px 9px;min-height:44px;font-size:16px}
@@ -129,7 +133,7 @@
         <h1>Lean Abs Coach</h1>
         <p>腹筋の割れた痩せマッチョをつくる記録アプリ</p>
       </div>
-      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v6.6.0</div></div>
+      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.0.0</div></div>
     </header>
 
     <section class="grid kpis">
@@ -147,9 +151,25 @@
       </div>
       <div class="card" style="margin-bottom:12px">
         <div class="field"><label for="workoutDate">実施日</label><input id="workoutDate" type="date"></div>
-        <p class="hint" style="margin:10px 0 0">RIR 1〜2（あと1〜2回できる余力）が基本。初めて行う種目の重量は「テスト重量」です。1セット目でRIR 3以上なら少し上げ、0なら下げてください。</p>
+        <p class="hint" style="margin:10px 0 0">RIR 1〜2（あと1〜2回できる余力）が基本。初めて行う種目の重量は「テスト重量」です。回数とRIRの両方を入力したセットを記録します。</p>
       </div>
       <form id="workoutForm"></form>
+      <details class="card">
+        <summary>種目を追加</summary>
+        <form id="extraForm">
+          <div class="field"><label for="extraChoice">追加する種目</label><select id="extraChoice"></select></div>
+          <fieldset id="extraFields" class="form-grid" hidden disabled>
+            <div class="field wide"><label for="extraName">種目名</label><input id="extraName" maxlength="60"></div>
+            <div class="field"><label for="extraUnit">単位</label><select id="extraUnit"><option>kg</option><option>kg/片手</option><option>自重</option></select></div>
+            <div class="field"><label for="extraSets">セット数</label><input id="extraSets" type="number" min="1" max="20" value="3"></div>
+            <div class="field"><label for="extraMin">目標回数の下限</label><input id="extraMin" type="number" min="1" max="50" value="8"></div>
+            <div class="field"><label for="extraMax">目標回数の上限</label><input id="extraMax" type="number" min="1" max="50" value="12"></div>
+            <div class="field"><label for="extraStep">重量刻み</label><input id="extraStep" type="number" min="0.01" max="999" step="0.01" value="1"></div>
+          </fieldset>
+          <div class="actions"><button class="btn soft" type="submit">追加</button></div>
+          <div id="extraMessage" class="msg" aria-live="polite"></div>
+        </form>
+      </details>
       <div class="actions workout-save-actions">
         <button id="saveWorkout" class="btn primary" type="button">トレーニングを保存</button>
       </div>
@@ -265,7 +285,7 @@
       <div class="card version-card">
         <div class="split">
           <div><strong>アプリ情報</strong><div class="mini">現在のバージョンと更新内容</div></div>
-          <span class="status ok">v6.6.0</span>
+          <span class="status ok">v7.0.0</span>
         </div>
         <p class="hint">画面が古いままの場合は「最新版を確認・再読み込み」を押してください。記録データは消さず、PWAのキャッシュだけを更新します。</p>
         <div class="actions"><button id="forceUpdate" class="btn primary" type="button">最新版を確認・再読み込み</button></div>
@@ -273,7 +293,8 @@
         <details open>
           <summary>更新履歴</summary>
           <div class="changelog">
-            <div class="change-item"><div class="change-head"><span class="change-version">v6.6.0</span><span class="change-current">現在</span></div><div class="change-text">トレーニング判定を改善し、全セットで上限回数を達成した場合はRIR4+を「余裕あり」として次回負荷UP候補に含めるよう修正。体組成は同じ日付の重複記録を1日1件へ自動統合し、履歴・グラフ・増量判定・報告文・直近平均が同一日の重複を数えないよう修正。既存の重複データも起動時に自動整理。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.0.0</span><span class="change-current">現在</span></div><div class="change-text">RIR入力済みのセットだけを実施扱いに変更。次回の負荷判定を改善し、レッグプレスの上限を100kgに設定。ジムA・自宅B・ジムCで追加種目を記録できます。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v6.6.0</span></div><div class="change-text">トレーニング判定を改善し、全セットで上限回数を達成した場合はRIR4+を「余裕あり」として次回負荷UP候補に含めるよう修正。体組成は同じ日付の重複記録を1日1件へ自動統合し、履歴・グラフ・増量判定・報告文・直近平均が同一日の重複を数えないよう修正。既存の重複データも起動時に自動整理。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v6.5.0</span></div><div class="change-text">iOSのwebapp://ではクエリ付きデータ受け渡しが安定しないため、自動取り込み方式を見直し。ショートカットは結果をクリップボードへ保存して固定のアプリ復帰URLで戻る構成に変更。復帰時はクリップボードの自動読み取りを1回試し、iOSにブロックされた場合だけ1タップで取り込める安定運用に変更。不要になった「ショートカットの入力」設定を廃止。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v6.4.0</span></div><div class="change-text">ショートカットからアプリへ戻れても自動保存されないケースに対応するため、アプリから復帰URLをショートカット入力へ渡し、測定結果をURLに載せる方式を試験。トレーニング保存ボタンを中央配置し、下部タブ名を「今日」から「筋トレ」へ変更。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v6.3.0</span></div><div class="change-text">体組成のHealthPlanet連携を「体組成」ページだけに集約。「今日」のトレーニング入力ページから体組成同期UIを削除。体組成ページを自動復帰・自動取り込みモードに統一。誤操作防止のためトレーニング下部の「入力をリセット」を削除。</div></div>
@@ -317,11 +338,11 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'leanAbsCoach.v1';
-  const APP_VERSION = '6.6.0';
+  const APP_VERSION = '7.0.0';
 
   const plans = {
     A: [
-      {name:'レッグプレス', start:110, unit:'kg', sets:3, min:8, max:12, step:10, note:'現100kg×15×3を踏まえ110kgから。深さと膝の軌道を優先。'},
+      {name:'レッグプレス', start:100, maxLoad:100, unit:'kg', sets:3, min:8, max:12, step:10, note:'器具上限は100kg。深さと膝の軌道を優先。'},
       {name:'チェストプレス', start:80, unit:'kg', sets:3, min:8, max:12, step:5, note:'現75kg×15×3から80kgへ。胸で押し、肩が前に出ない範囲で。'},
       {name:'ラットプルダウン', start:111, unit:'kg', sets:3, min:8, max:12, step:5, note:'現111kgで15/11/9。まず3セットとも8〜12回に揃える。'},
       {name:'ショルダープレス', start:25, unit:'kg', sets:2, min:8, max:12, step:5, note:'未測定のためテスト重量。RIR 3以上なら次セットで上げる。'},
@@ -338,7 +359,7 @@
     ],
     C: [
       {name:'ラットプルダウン', start:111, unit:'kg', sets:3, min:8, max:12, step:5, note:'背中優先日。Aの記録を引き継いで伸ばす。'},
-      {name:'レッグプレス', start:110, unit:'kg', sets:3, min:10, max:15, step:10, note:'Aより少し高回数。15×3なら次回増量。'},
+      {name:'レッグプレス', start:100, maxLoad:100, unit:'kg', sets:3, min:10, max:15, step:10, note:'Aより少し高回数。100kgではテンポ・停止時間・可動域で難度を調整。'},
       {name:'ショルダープレス', start:25, unit:'kg', sets:3, min:8, max:12, step:5, note:'肩の厚みを作る。痛みのない可動域で。'},
       {name:'チェストプレス', start:80, unit:'kg', sets:2, min:8, max:12, step:5, note:'胸は維持〜成長。Aよりセット数を抑える。'},
       {name:'バイセップスカール', start:20, unit:'kg', sets:3, min:8, max:12, step:5, note:'現20kgで15/10/8。重量据え置きで3セット安定を狙う。'},
@@ -346,9 +367,10 @@
     ]
   };
 
+  let storedState;
   let state = loadState();
   let activePlan = 'A';
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  let extras = [];
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
@@ -401,14 +423,40 @@
     return base;
   }
 
-  function loadState(){
+  function parseState(raw){
     try{
-      const x=JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const x=JSON.parse(raw);
       if(x && Array.isArray(x.workouts) && Array.isArray(x.body)) return normalizeState(x);
     }catch(e){}
     return normalizeState({workouts:[], body:[]});
   }
-  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  function loadState(){
+    try{ storedState=localStorage.getItem(STORAGE_KEY); }catch(e){}
+    return parseState(storedState);
+  }
+
+  function saveState(messageId, replaceInvalid=false){
+    try{
+      if(localStorage.getItem(STORAGE_KEY)!==storedState){
+        state=parseState(storedState);
+        $(messageId).textContent='別の画面で記録が更新されたため保存を中止しました。入力内容を控えてから再読み込みしてください。';
+        return false;
+      }
+      if(storedState!==null && !replaceInvalid){
+        const previous=JSON.parse(storedState);
+        if(!Array.isArray(previous?.workouts) || !Array.isArray(previous?.body)) throw new Error();
+      }
+      const next=JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY,next);
+      storedState=next;
+      return true;
+    }catch(e){
+      state=parseState(storedState);
+      $(messageId).textContent='記録を保存できませんでした。既存データを保持しています。';
+      return false;
+    }
+  }
 
   const HEALTH_SHORTCUT_NAME = 'Lean Abs Health Import';
   const HEALTH_PENDING_KEY = 'leanAbsCoach.healthImportPending';
@@ -529,7 +577,7 @@
       lastRow=row;
     }
     state.body=consolidateBodyRows(state.body);
-    saveState();
+    if(!saveState('#healthImportMessage')) return false;
 
     if(lastRow){
       $('#bodyDate').value=lastRow.date;
@@ -572,8 +620,7 @@
       const text=await navigator.clipboard.readText();
       const items=parseHealthPayloads(text);
       if(!items.length) throw new Error('format');
-      mergeHealthMeasurements(items);
-      return true;
+      return mergeHealthMeasurements(items);
     }catch(e){
       activateView('body');
       const msg=$('#healthImportMessage');
@@ -632,40 +679,40 @@
 
   async function forceAppUpdate(){
     const msg=$('#updateMessage');
-    if(msg) msg.textContent='最新版を確認しています…';
+    if(!navigator.onLine){
+      msg.textContent='オフラインです。通信できる状態で最新版を確認してください。';
+      return;
+    }
+    msg.textContent='最新版を確認しています…';
     try{
       if('serviceWorker' in navigator){
-        const regs=await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(r=>r.unregister()));
+        const registration=await navigator.serviceWorker.getRegistration(location.href);
+        if(registration) await registration.update();
       }
-      if('caches' in window){
-        const keys=await caches.keys();
-        await Promise.all(keys.filter(k=>k.startsWith('lean-abs-coach')).map(k=>caches.delete(k)));
-      }
-      if(msg) msg.textContent='キャッシュを更新しました。再読み込みします。';
+      if(msg) msg.textContent='最新版を読み込みます。';
       const u=new URL(location.href);
       u.searchParams.set('_appv',APP_VERSION);
       u.searchParams.set('_refresh',Date.now());
       setTimeout(()=>location.replace(u.toString()),250);
     }catch(e){
-      if(msg) msg.textContent='自動更新に失敗しました。Safariでページを再読み込みしてください。';
+      if(msg) msg.textContent='最新版を確認できませんでした。通信できる状態で再試行してください。';
     }
   }
 
   function exerciseDefault(ex){
-    const saved=state.settings.exerciseDefaults[ex.name]||{};
-    const load=Number.isFinite(Number(saved.load)) && saved.load!=='' ? clamp(Number(saved.load),0,999) : ex.start;
+    const saved=ex.start===''?{}:state.settings.exerciseDefaults[ex.name]||{};
+    const load=saved.load!=null && saved.load!=='' && Number.isFinite(Number(saved.load)) ? clamp(Number(saved.load),0,ex.maxLoad??999) : ex.start;
     const reps=saved.reps==='' || saved.reps===null || saved.reps===undefined ? '' : clamp(Number(saved.reps)||0,0,50);
     return {load,reps};
   }
 
-  function latestExerciseSet(name,setIndex){
+  function latestExerciseSet(exercise,setIndex){
     for(let i=state.workouts.length-1;i>=0;i--){
-      const ex=state.workouts[i].exercises.find(e=>e.name===name);
+      const ex=state.workouts[i].exercises.find(e=>e.name===exercise.name && e.unit===exercise.unit);
       const set=ex && Array.isArray(ex.sets) ? ex.sets[setIndex] : null;
-      if(set && Number(set.reps)>0){
+      if(set && completedSets({sets:[set]}).length){
         return {
-          load:Number.isFinite(Number(set.load)) ? clamp(Number(set.load),0,999) : 0,
+          load:Number.isFinite(Number(set.load)) ? clamp(Number(set.load),0,exercise.maxLoad??999) : 0,
           reps:clamp(Number(set.reps)||0,0,50)
         };
       }
@@ -676,7 +723,7 @@
   function initialSetValues(ex,setIndex){
     const fallback=exerciseDefault(ex);
     if(state.settings.rememberLast){
-      const last=latestExerciseSet(ex.name,setIndex);
+      const last=latestExerciseSet(ex,setIndex);
       if(last) return last;
     }
     return {load:ex.unit==='自重'?0:fallback.load,reps:fallback.reps};
@@ -685,38 +732,40 @@
   function renderWorkout(){
     const form=$('#workoutForm');
     form.innerHTML='';
-    plans[activePlan].forEach((ex,ei)=>{
-      const first=initialSetValues(ex,0);
-      const card=document.createElement('section');
-      card.className='card exercise';
-      card.innerHTML=`
-        <div class="exercise-head">
-          <div>
-            <div class="exercise-name">${ei+1}. ${ex.name}</div>
-            <div class="exercise-target">${ex.min}〜${ex.max}回 × ${ex.sets}セット</div>
-          </div>
-          <span class="status">${ex.unit==='自重'?'自重':'基準 '+first.load+' '+ex.unit}</span>
+    [...plans[activePlan],...extras].forEach(renderExercise);
+  }
+
+  function renderExercise(ex,ei){
+    const first=initialSetValues(ex,0);
+    const card=document.createElement('section');
+    card.className='card exercise';
+    card.innerHTML=`
+      <div class="exercise-head">
+        <div>
+          <div class="exercise-name">${ei+1}. ${safeText(ex.name)}</div>
+          <div class="exercise-target">${ex.min}〜${ex.max}回 × ${ex.sets}セット</div>
         </div>
-        <div class="exercise-note">${ex.note}</div>
-        <div class="sets" data-ex="${ei}">
-          <div class="set-row head"><span>Set</span><span>重量</span><span>回数</span><span>RIR</span></div>
-        </div>`;
-      const rows=card.querySelector('.sets');
-      for(let s=0;s<ex.sets;s++){
-        const initial=initialSetValues(ex,s);
-        const row=document.createElement('div');
-        row.className='set-row';
-        row.innerHTML=`
-          <span class="setno">${s+1}</span>
-          <input data-kind="load" data-ex="${ei}" data-set="${s}" type="number" step="${ex.step || 1}" min="0" value="${ex.unit==='自重'?0:initial.load}" ${ex.unit==='自重'?'disabled':''} aria-label="${ex.name} セット${s+1} 重量">
-          <input data-kind="reps" data-ex="${ei}" data-set="${s}" type="number" inputmode="numeric" min="0" max="50" value="${initial.reps}" placeholder="${ex.min}" aria-label="${ex.name} セット${s+1} 回数">
-          <select data-kind="rir" data-ex="${ei}" data-set="${s}" aria-label="${ex.name} セット${s+1} RIR">
-            <option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4+</option>
-          </select>`;
-        rows.appendChild(row);
-      }
-      form.appendChild(card);
-    });
+        <span class="status">${ex.unit==='自重'?'自重':'基準 '+first.load+' '+ex.unit}</span>
+      </div>
+      <div class="exercise-note">${safeText(ex.note)}</div>
+      <div class="sets" data-ex="${ei}">
+        <div class="set-row head"><span>Set</span><span>重量</span><span>回数</span><span>RIR</span></div>
+      </div>`;
+    const rows=card.querySelector('.sets');
+    for(let s=0;s<ex.sets;s++){
+      const initial=initialSetValues(ex,s);
+      const row=document.createElement('div');
+      row.className='set-row';
+      row.innerHTML=`
+        <span class="setno">${s+1}</span>
+        <input data-kind="load" data-ex="${ei}" data-set="${s}" type="number" step="${ex.step || 1}" min="0" max="${ex.maxLoad??999}" value="${ex.unit==='自重'?0:initial.load}" ${ex.unit==='自重'?'disabled':''} aria-label="${safeText(ex.name)} セット${s+1} 重量">
+        <input data-kind="reps" data-ex="${ei}" data-set="${s}" type="number" inputmode="numeric" min="0" max="50" value="${initial.reps}" placeholder="${ex.min}" aria-label="${safeText(ex.name)} セット${s+1} 回数">
+        <select data-kind="rir" data-ex="${ei}" data-set="${s}" aria-label="${safeText(ex.name)} セット${s+1} RIR">
+          <option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4+</option>
+        </select>`;
+      rows.appendChild(row);
+    }
+    $('#workoutForm').appendChild(card);
   }
 
   function uniqueExercises(){
@@ -730,7 +779,7 @@
     const list=$('#defaultExerciseList');
     list.innerHTML='';
     uniqueExercises().forEach((ex,idx)=>{
-      const saved=state.settings.exerciseDefaults[ex.name]||{};
+      const saved=ex.start===''?{}:state.settings.exerciseDefaults[ex.name]||{};
       const load=saved.load!==undefined && saved.load!==null && saved.load!=='' ? saved.load : ex.start;
       const reps=saved.reps!==undefined && saved.reps!==null ? saved.reps : '';
       const row=document.createElement('div');
@@ -739,7 +788,7 @@
         <div class="default-name">${safeText(ex.name)} <span class="mini">${safeText(ex.unit)}</span></div>
         <div class="default-fields">
           <label>初期重量
-            <input data-default-kind="load" data-default-name="${safeText(ex.name)}" type="number" min="0" max="999" step="${ex.step||1}" value="${ex.unit==='自重'?0:load}" ${ex.unit==='自重'?'disabled':''}>
+            <input data-default-kind="load" data-default-name="${safeText(ex.name)}" type="number" min="0" max="${ex.maxLoad??999}" step="${ex.step||1}" value="${ex.unit==='自重'?0:load}" ${ex.unit==='自重'?'disabled':''}>
           </label>
           <label>初期回数
             <input data-default-kind="reps" data-default-name="${safeText(ex.name)}" type="number" inputmode="numeric" min="0" max="50" value="${reps}" placeholder="未入力">
@@ -756,12 +805,15 @@
       const loadEl=document.querySelector(`[data-default-kind="load"][data-default-name="${CSS.escape(ex.name)}"]`);
       const repsEl=document.querySelector(`[data-default-kind="reps"][data-default-name="${CSS.escape(ex.name)}"]`);
       next[ex.name]={
-        load:ex.unit==='自重'?0:clamp(Number(loadEl && loadEl.value)||0,0,999),
+        load:ex.unit==='自重'?0:clamp(Number(loadEl && loadEl.value)||0,0,ex.maxLoad??999),
         reps:repsEl && repsEl.value!=='' ? clamp(Number(repsEl.value)||0,0,50) : ''
       };
     });
     state.settings.exerciseDefaults=next;
-    saveState();
+    if(!saveState('#defaultsMessage')){
+      $('#rememberLast').checked=state.settings.rememberLast;
+      return;
+    }
     renderWorkout();
     $('#defaultsMessage').textContent=state.settings.rememberLast
       ? '保存しました。次回は前回の各セットの重量・回数を自動入力します。'
@@ -769,40 +821,56 @@
   }
 
 
+  function completedSets(ex){
+    return ex.sets.filter(set=>Number(set.reps)>0 && ['0','1','2','3','4','4+'].includes(String(set.rir)));
+  }
+
+  function normalizeRecordedSet(ex, loadRaw, repsRaw, rirRaw){
+    const load=ex.unit==='自重'?0:clamp(Number(loadRaw)||0,0,ex.maxLoad??999);
+    const reps=clamp(Math.trunc(Number(repsRaw)||0),0,50);
+    const rir=String(rirRaw??'');
+    const ignored=!completedSets({sets:[{load,reps,rir}]}).length || (ex.start==='' && loadRaw==='' && ex.unit!=='自重');
+    return {ignored,set:{load,reps:ignored?0:reps,rir:ignored?'':rir}};
+  }
+
   function collectWorkout(){
-    const date=$('#workoutDate').value || today();
     return {
-      id: Date.now(),
-      date,
+      id:Date.now(),
+      date:$('#workoutDate').value || today(),
       plan:activePlan,
-      exercises:plans[activePlan].map((ex,ei)=>({
+      exercises:[...plans[activePlan],...extras].map((ex,ei)=>({
         name:ex.name, unit:ex.unit, min:ex.min, max:ex.max, step:ex.step,
+        ...(ex.maxLoad==null?{}:{maxLoad:ex.maxLoad}),
         sets:Array.from({length:ex.sets},(_,s)=>{
-          const loadEl=document.querySelector(`[data-kind="load"][data-ex="${ei}"][data-set="${s}"]`);
-          const repsEl=document.querySelector(`[data-kind="reps"][data-ex="${ei}"][data-set="${s}"]`);
-          const rirEl=document.querySelector(`[data-kind="rir"][data-ex="${ei}"][data-set="${s}"]`);
-          return {
-            load:ex.unit==='自重'?0:clamp(Number(loadEl.value)||0,0,999),
-            reps:clamp(Number(repsEl.value)||0,0,50),
-            rir:rirEl.value
-          };
+          const value=kind=>$('[data-kind="'+kind+'"][data-ex="'+ei+'"][data-set="'+s+'"]').value;
+          return normalizeRecordedSet(ex,value('load'),value('reps'),value('rir')).set;
         })
-      }))
+      })).filter(ex=>completedSets(ex).length)
     };
   }
 
   function recommendation(ex){
-    const done=ex.sets.filter(s=>s.reps>0);
-    if(done.length<ex.sets.length) return '未完了：まず全セット記録';
-    const allTop=done.every(s=>s.reps>=ex.max);
-    const anyBelow=done.some(s=>s.reps<ex.min);
-    const hard=done.some(s=>String(s.rir)==='0');
-    const increaseCompatibleRir=done.every(s=>['','1','2','3','4','4+'].includes(String(s.rir)));
-    if(allTop && increaseCompatibleRir && !hard){
-      if(ex.unit==='自重') return '次回：重量ではなく可動域・停止時間・テンポで難度UP';
-      return `次回：${done[0].load + (ex.step||1)} ${ex.unit}を候補（上限回数達成・余力あり）`;
+    const done=completedSets(ex);
+    if(!done.length) return '未実施';
+    if(done.length<ex.sets.length) return '一部実施：次回は同条件から再開';
+    const maxLoad=ex.name==='レッグプレス'?100:ex.maxLoad;
+    if(done.some((set,i)=>i>0 && Number(set.load)<Number(done[i-1].load))){
+      return '次回：最初の重量を全セット維持できることを優先';
     }
-    if(anyBelow || hard) return '次回：同重量。2回続けて下限未満なら5〜10%下げる';
+    if(done.some(set=>set.reps<ex.min)){
+      return '次回：同重量で休憩・回復・フォームを確認。下限未満が続く場合は5〜10%の減量を検討';
+    }
+    if(done.some(set=>String(set.rir)==='0')){
+      return '次回：同重量で回数を伸ばし、RIR0を減らしてから増量。RIR0だけを理由に減量しない';
+    }
+    if(done.every(set=>set.reps>=ex.max)){
+      if(ex.unit==='自重') return '次回：可動域・停止時間・テンポで難度UP';
+      if(maxLoad!=null && Number(done.at(-1).load)>=maxLoad){
+        return `次回：器具上限 ${maxLoad} kgで、下ろし3秒・ボトム停止・可動域で難度UP`;
+      }
+      const next=Number((Number(done.at(-1).load)+(Number(ex.step)||1)).toFixed(2));
+      return `次回：${Math.min(next,maxLoad??Infinity)} ${ex.unit}を候補（上限回数達成・余力あり）`;
+    }
     return '次回：同重量で合計回数を1回以上更新';
   }
 
@@ -822,8 +890,8 @@
       div.className='history-item';
       if(item.type==='workout'){
         const w=item.data;
-        const details=w.exercises.filter(e=>e.sets.some(s=>s.reps>0)).map(e=>{
-          const st=e.sets.filter(s=>s.reps>0).map(s=>`${e.unit==='自重'?'自重':s.load+'kg'}×${s.reps}${s.rir!==''?' RIR'+s.rir:''}`).join(' / ');
+        const details=w.exercises.filter(e=>completedSets(e).length).map(e=>{
+          const st=completedSets(e).map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}${s.rir!==''?' RIR'+s.rir:''}`).join(' / ');
           return `<div>${safeText(e.name)}：${safeText(st)}</div>`;
         }).join('');
         div.innerHTML=`<div class="history-title">${w.date}　${w.plan==='B'?'自宅B':'ジム'+w.plan}</div><div class="history-detail">${details||'記録あり'}</div>`;
@@ -906,9 +974,9 @@
     if(latestW){
       lines.push(`${latestW.date} / ${latestW.plan==='B'?'自宅B':'ジム'+latestW.plan}`);
       latestW.exercises.forEach(e=>{
-        const done=e.sets.filter(s=>s.reps>0);
+        const done=completedSets(e);
         if(!done.length)return;
-        const sets=done.map(s=>`${e.unit==='自重'?'自重':s.load+(e.unit.includes('kg')?'kg':'')}×${s.reps}${s.rir!==''?'(RIR'+s.rir+')':''}`).join(', ');
+        const sets=done.map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}${s.rir!==''?'(RIR'+s.rir+')':''}`).join(', ');
         lines.push(`・${e.name}: ${sets}`);
         lines.push(`  → ${recommendation(e)}`);
       });
@@ -953,7 +1021,64 @@
     $('#reportText').value=lines.join('\n');
   }
 
+  const extraChoices=[...uniqueExercises(), ...['アダクション','アブダクション'].map(name=>({
+    name, unit:'kg', start:'', sets:3, min:10, max:15, step:5, note:'初回は使用した重量を入力してください。'
+  }))];
+  extraChoices.forEach((ex,index)=>$('#extraChoice').add(new Option(ex.name,String(index))));
+  $('#extraChoice').add(new Option('自由入力','custom'));
+  $('#extraChoice').addEventListener('change',()=>{
+    const custom=$('#extraChoice').value==='custom';
+    $('#extraFields').hidden=!custom;
+    $('#extraFields').disabled=!custom;
+  });
+  $('#extraUnit').addEventListener('change',()=>{
+    $('#extraStep').disabled=$('#extraUnit').value==='自重';
+  });
+  $('#extraForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    const choice=$('#extraChoice').value;
+    const message=$('#extraMessage');
+    let ex=extraChoices[choice];
+    if(choice==='custom'){
+      const name=$('#extraName').value.trim();
+      const unit=$('#extraUnit').value;
+      const sets=$('#extraSets').valueAsNumber;
+      const min=$('#extraMin').valueAsNumber;
+      const max=$('#extraMax').valueAsNumber;
+      const step=unit==='自重'?0:$('#extraStep').valueAsNumber;
+      if(!name || !Number.isInteger(sets) || !Number.isInteger(min) || !Number.isInteger(max) ||
+         sets<1 || sets>20 || min<1 || max>50 || min>max ||
+         (unit!=='自重' && (!Number.isFinite(step) || step<=0 || step>999))){
+        message.textContent='種目名・セット数・回数の範囲・重量刻みを確認してください。';
+        return;
+      }
+      if(extraChoices.some(candidate=>candidate.name===name)){
+        message.textContent='登録済みの種目は候補から選んでください。';
+        return;
+      }
+      ex={name,unit,sets,min,max,step,start:unit==='自重'?0:'',note:''};
+    }
+    if([...plans[activePlan],...extras].some(item=>item.name===ex.name)){
+      message.textContent='この種目は現在のメニューにあります。';
+      return;
+    }
+    extras.push(ex);
+    renderExercise(ex,plans[activePlan].length+extras.length-1);
+    message.textContent=`${ex.name}を追加しました。`;
+  });
+  $('#workoutDate').addEventListener('change',()=>{
+    if(!extras.length) return;
+    $('#workoutForm').querySelectorAll('.exercise').forEach((card,index)=>{
+      if(index>=plans[activePlan].length) card.remove();
+    });
+    extras=[];
+    $('#extraMessage').textContent='';
+  });
+
   $$('.plan-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    if(activePlan===btn.dataset.plan) return;
+    extras=[];
+    $('#extraMessage').textContent='';
     activePlan=btn.dataset.plan;
     $$('.plan-btn').forEach(b=>b.classList.toggle('active',b===btn));
     renderWorkout();
@@ -963,8 +1088,10 @@
 
   $('#saveWorkout').addEventListener('click',()=>{
     const w=collectWorkout();
-    if(!w.exercises.some(e=>e.sets.some(s=>s.reps>0))){$('#workoutMessage').textContent='回数を1セット以上入力してください。';return;}
-    state.workouts.push(w); saveState(); renderHistory();
+    if(!w.exercises.some(e=>completedSets(e).length)){$('#workoutMessage').textContent='回数とRIRを1セット以上入力してください。';return;}
+    state.workouts.push(w);
+    if(!saveState('#workoutMessage')) return;
+    renderHistory();
     $('#workoutMessage').textContent=`${w.date} の${w.plan==='B'?'自宅B':'ジム'+w.plan}を保存しました。`;
   });
 
@@ -991,7 +1118,8 @@
     }else{
       state.body.push(item);
     }
-    state.body=consolidateBodyRows(state.body); saveState();
+    state.body=consolidateBodyRows(state.body);
+    if(!saveState('#bodyMessage')) return;
     $('#bodyMessage').textContent=`${item.date} のデータを${existingIndex>=0?'更新':'保存'}しました。`;
     drawChart();assessBulk();renderHistory();
   });
@@ -1026,7 +1154,10 @@
   $('#saveWorkoutDefaults').addEventListener('click',saveWorkoutDefaults);
   $('#rememberLast').addEventListener('change',()=>{
     state.settings.rememberLast=$('#rememberLast').checked;
-    saveState();
+    if(!saveState('#defaultsMessage')){
+      $('#rememberLast').checked=state.settings.rememberLast;
+      return;
+    }
     renderWorkout();
     $('#defaultsMessage').textContent=state.settings.rememberLast?'前回値の自動入力をONにしました。':'前回値の自動入力をOFFにしました。';
   });
@@ -1047,14 +1178,18 @@
       try{
         const x=JSON.parse(String(reader.result));
         if(!x||!Array.isArray(x.workouts)||!Array.isArray(x.body))throw new Error();
-        state=normalizeState(x);saveState();renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='バックアップを読み込みました。';
+        state=normalizeState(x);
+        if(!saveState('#settingsMessage',true)) return;
+        renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='バックアップを読み込みました。';
       }catch(err){$('#settingsMessage').textContent='対応したJSONではありません。';}
     };
     reader.readAsText(file);e.target.value='';
   });
   $('#clearData').addEventListener('click',()=>{
     if(confirm('トレーニング・体組成の全記録を削除します。よろしいですか？')){
-      state=normalizeState({workouts:[],body:[]});saveState();renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='全データを削除しました。';
+      state=normalizeState({workouts:[],body:[]});
+      if(!saveState('#settingsMessage',true)) return;
+      renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='全データを削除しました。';
     }
   });
 

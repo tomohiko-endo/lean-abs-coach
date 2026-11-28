@@ -181,5 +181,35 @@ function eq(name, actual, expected) {
   assert('Partial completion: no increase', !rec.includes('80 kg'), rec);
 }
 
+// 11. Legacy records remain stored, but a blank or missing RIR counts as unperformed.
+{
+  const valid = {load:75,reps:12,rir:0};
+  const ex = {sets:[{load:75,reps:12,rir:''},{load:75,reps:12},valid]};
+  eq('Legacy sets: only the set with recorded RIR counts', completedSets(ex).length, 1);
+  eq('Legacy sets: stored repetitions remain intact', ex.sets[0].reps, 12);
+  eq('Legacy sets: numeric RIR0 counts', completedSets(ex)[0], valid);
+}
+
+// 12. RIR4+ counts as reserve, and an increase respects the equipment limit.
+{
+  const ex = {name:'レッグプレス',unit:'kg',min:8,max:12,step:10,sets:[{load:95,reps:12,rir:'4+'}]};
+  assert('RIR4+ at 95kg: cap the candidate at 100kg', recommendation(ex).includes('100 kg'), recommendation(ex));
+  eq('Leg press input: clamp to equipment limit', normalizeRecordedSet({...ex,maxLoad:100},110,12,'4+').set.load, 100);
+}
+
+// 13. Lowering the load after an increase also blocks a progression.
+{
+  const sets = [75,85,80].map(load=>({load,reps:12,rir:'2'}));
+  const rec = recommendation({unit:'kg',min:8,max:12,step:5,sets});
+  assert('Load drop after ramp-up: no increase', rec.includes('最初の重量'), rec);
+}
+
+// 14. A first weighted set on an unconfigured extra requires a load.
+{
+  const ex = {unit:'kg',start:''};
+  eq('Extra weight not entered: ignored', normalizeRecordedSet(ex,'',12,'2').ignored, true);
+  eq('Extra weight explicitly entered: counted', normalizeRecordedSet(ex,'25',12,'2').ignored, false);
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

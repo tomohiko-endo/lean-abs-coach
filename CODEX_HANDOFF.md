@@ -1,22 +1,11 @@
 # Codex 引き継ぎメモ
 
-## 最初のCodexタスクで伝える内容
+## 引き継ぎ時の確認
 
-このリポジトリは個人用PWA「Lean Abs Coach」です。
-最初に `AGENTS.md`、`README.md`、`CHANGELOG.md`、`TEST_PLAN.md` を読んでください。
-現行本番は v7.0.0 です。
-
-最初のタスクではコード変更をせず、以下だけを実行してください。
-
-1. リポジトリ構成を確認
-2. `AGENTS.md` の必須ルールを要約
-3. `node tests/workout-logic.test.js` を実行
-4. v7.0.0 のバージョン表記箇所を列挙
-5. `leanAbsCoach.v1` を変更しないことを確認
-6. GitHub Pages / PWAとして本番更新する際の手順を確認
-7. 問題があれば修正せず報告
-
-この確認タスクが成功してから、以後の機能改修を依頼します。
+- 開発前に `AGENTS.md`、`README.md`、`CHANGELOG.md`、`TEST_PLAN.md` を読む。
+- v7.0.0 の実装と、ヘッダー・設定・Service Worker・更新ページのバージョン表記を確認する。
+- `node tests/workout-logic.test.js` を実行し、変更に関連するブラウザー回帰項目を `TEST_PLAN.md` に沿って確認する。
+- `leanAbsCoach.v1` と既存記録を保持する。レビュー用の変更は別ブランチに置き、main へのマージと本番公開はユーザーの確認後に行う。
 
 ## 以後の依頼テンプレート
 
@@ -31,7 +20,7 @@ Lean Abs Coachをv7.1.0へ更新してください。
 AGENTS.mdの互換性ルールを厳守してください。
 実装後はTEST_PLAN.mdの関連テストと `node tests/workout-logic.test.js` を実行し、
 変更ファイル、テスト結果、既存データ互換性への影響を報告してください。
-本番push/mergeは私が明示するまで行わないでください。
+mainへのマージと本番公開は私が明示するまで行わないでください。
 ```
 
 ## 本番反映時の確認
