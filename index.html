@@ -126,6 +126,9 @@
     #showMoreHistory:not([hidden]){display:block;margin:12px auto 0}
     .history-meta{font-size:12px;color:var(--muted);margin-top:3px}
     .history-detail{font-size:13px;line-height:1.55;margin-top:6px}
+    .history-edit label{display:flex;align-items:center;gap:8px;min-height:44px}
+    .history-edit input[type="checkbox"]{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0}
+    .history-edit summary{padding:10px 0}
     .rec{margin-top:7px;padding:9px 10px;border-radius:10px;background:var(--surface);font-size:12px}
     .chart-wrap{overflow:hidden}
     canvas{display:block;width:100%;height:210px}
@@ -190,7 +193,7 @@
         <h1>Lean Abs Coach</h1>
         <p>腹筋の割れた痩せマッチョをつくる記録アプリ</p>
       </div>
-      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.4.0</div></div>
+      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.5.0</div></div>
     </header>
 
     <section class="grid kpis">
@@ -304,6 +307,9 @@
         </div>
       </div>
 
+      <div class="section-title"><div><h2>移動平均</h2></div></div>
+      <div id="bodyTrends" class="card history-detail" style="white-space:pre-line"></div>
+
       <div class="section-title"><div><h2>増量判定</h2></div></div>
       <div id="bulkAssessment" class="card hint">データが7件ほどたまると、体重増加ペースを判定します。</div>
     </section>
@@ -320,7 +326,27 @@
     <section id="view-report" class="view" aria-labelledby="tab-report">
       <div class="section-title"><div><h2>ChatGPTへ報告</h2><p>直近の記録をまとめて貼り付け</p></div></div>
       <div class="card">
-        <p class="hint" style="margin-top:0">前回の「報告済みにする」以降に保存・更新した記録をまとめます。初回は全履歴が対象です。報告を送ったら「報告済みにする」を押してください。</p>
+        <div class="form-grid">
+          <div class="field wide"><label for="workoutReportPeriod">トレーニングの期間</label>
+            <select id="workoutReportPeriod"><option value="latest">最新トレーニングのみ</option><option value="7">直近7日間</option><option value="30">直近30日間</option><option value="90">直近90日間</option><option value="all">全期間</option><option value="custom">任意の期間指定</option><option value="pending">前回の報告以降</option></select>
+          </div>
+          <div id="workoutReportDates" class="wide" hidden>
+            <div class="form-grid">
+              <div class="field wide"><label for="workoutReportStart">トレーニングの開始日</label><div class="date-control"><span class="date-value" aria-hidden="true"></span><input id="workoutReportStart" type="date"></div></div>
+              <div class="field wide"><label for="workoutReportEnd">トレーニングの終了日</label><div class="date-control"><span class="date-value" aria-hidden="true"></span><input id="workoutReportEnd" type="date"></div></div>
+            </div>
+          </div>
+          <div class="field wide"><label for="bodyReportPeriod">体組成・食事の期間</label>
+            <select id="bodyReportPeriod"><option value="7">直近7日間</option><option value="30">直近30日間</option><option value="90">直近90日間</option><option value="all">全期間</option><option value="custom">任意の期間指定</option><option value="pending">前回の報告以降</option></select>
+          </div>
+          <div id="bodyReportDates" class="wide" hidden>
+            <div class="form-grid">
+              <div class="field wide"><label for="bodyReportStart">体組成・食事の開始日</label><div class="date-control"><span class="date-value" aria-hidden="true"></span><input id="bodyReportStart" type="date"></div></div>
+              <div class="field wide"><label for="bodyReportEnd">体組成・食事の終了日</label><div class="date-control"><span class="date-value" aria-hidden="true"></span><input id="bodyReportEnd" type="date"></div></div>
+            </div>
+          </div>
+        </div>
+        <p class="hint">「報告済みにする」は、報告文に含まれる記録に適用されます。</p>
         <div class="actions">
           <button id="generateReport" class="btn primary" type="button">報告文を生成</button>
           <button id="copyReport" class="btn soft" type="button">コピー</button>
@@ -361,7 +387,7 @@
       <div class="card version-card">
         <div class="split">
           <div><strong>アプリ情報</strong><div class="mini">現在のバージョンと更新内容</div></div>
-          <span class="status ok">v7.4.0</span>
+          <span class="status ok">v7.5.0</span>
         </div>
         <p class="hint">画面が古いままの場合は「最新版を確認・再読み込み」を押してください。記録データは消さず、PWAのキャッシュだけを更新します。</p>
         <div class="actions"><button id="forceUpdate" class="btn primary" type="button">最新版を確認・再読み込み</button></div>
@@ -369,7 +395,8 @@
         <details open>
           <summary>更新履歴</summary>
           <div class="changelog">
-            <div class="change-item"><div class="change-head"><span class="change-version">v7.4.0</span><span class="change-current">現在</span></div><div class="change-text">前回の報告以降に保存・更新した筋トレと体組成の全記録を報告できます。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.5.0</span><span class="change-current">現在</span></div><div class="change-text">旧記録のRIR不明表示と実施状況の訂正、報告期間の選択、体組成の7日・30日平均、器具上限の判定、サイドレイズの回数範囲を改善しました。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.4.0</span></div><div class="change-text">前回の報告以降に保存・更新した筋トレと体組成の全記録を報告できます。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.3.1</span></div><div class="change-text">体組成の日付欄がカードの内側に収まるように修正。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.3.0</span></div><div class="change-text">実施日の表示枠を作り直し、ヘッダー・指標・種目カード・下部ナビのデザインを刷新。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.2.0</span></div><div class="change-text">履歴の個別削除を追加。実施日欄のはみ出しを修正し、全画面の配色と余白を更新。</div></div>
@@ -419,7 +446,7 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'leanAbsCoach.v1';
-  const APP_VERSION = '7.4.0';
+  const APP_VERSION = '7.5.0';
 
   const plans = {
     A: [
@@ -433,7 +460,7 @@
     B: [
       {name:'ダンベルRDL', start:16, unit:'kg/片手', sets:3, min:8, max:12, step:2, note:'初回テスト16kg/片手。股関節を後ろへ引き、ハムと臀部を伸ばす。'},
       {name:'ワンハンド・ダンベルロー', start:16, unit:'kg/片手', sets:3, min:8, max:12, step:2, note:'左右同回数。反動より、肘を腰へ引く動作を優先。'},
-      {name:'ダンベル・サイドレイズ', start:5, unit:'kg/片手', sets:3, min:12, max:20, step:1, note:'反動を抑える。重すぎる場合はすぐ下げる。'},
+      {name:'ダンベル・サイドレイズ', start:5, unit:'kg/片手', sets:3, min:8, max:15, step:1, note:'反動を抑え、フォームを維持しながら8〜15回の範囲で回数を伸ばす。'},
       {name:'ブルガリアンスクワット', start:8, unit:'kg/片手', sets:2, min:8, max:12, step:2, note:'左右それぞれ。フォームが不安定なら自重から開始。'},
       {name:'腹筋ローラー', start:0, unit:'自重', sets:3, min:6, max:12, step:0, note:'腰を反らさず、お尻を突き出さない。12×3達成後は可動域を延ばす。'},
       {name:'リバースクランチ', start:0, unit:'自重', sets:2, min:12, max:20, step:0, note:'30回こなすより、骨盤を丸めてゆっくり行う。'}
@@ -460,7 +487,7 @@
   let extras = [];
   const HISTORY_PAGE_SIZE = 60;
   let historyLimit = HISTORY_PAGE_SIZE;
-  let reportPreviewRevision = null;
+  let reportPreview = [];
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
@@ -498,6 +525,7 @@
       row.source=mergeSources(row.source,src.source);
       if(src.importedAt) row.importedAt=src.importedAt;
       if(src.reportRevision>0) row.reportRevision=Math.max(row.reportRevision||0,src.reportRevision);
+      if(src.reportedRevision!=null) row.reportedRevision=Math.max(row.reportedRevision??-1,src.reportedRevision);
       if((src.id||0) >= (row.id||0)) row.id=src.id||row.id;
     });
     return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
@@ -508,6 +536,13 @@
     if(!Array.isArray(base.workouts)) base.workouts=[];
     if(!Array.isArray(base.body)) base.body=[];
     base.body=consolidateBodyRows(base.body);
+    // Before v7.0.0, blank RIR could be saved with positive reps.
+    // Since v7.0.0, an unperformed set is saved with zero reps.
+    base.workouts.forEach(workout=>workout.exercises?.forEach(ex=>ex.sets?.forEach(set=>{
+      if(set.performed===undefined && Number(set.reps)>0 && ['', '—'].includes(String(set.rir??''))){
+        set.performed=true;
+      }
+    })));
     if(!base.settings || typeof base.settings!=='object') base.settings={};
     if(typeof base.settings.rememberLast!=='boolean') base.settings.rememberLast=true;
     if(!base.settings.exerciseDefaults || typeof base.settings.exerciseDefaults!=='object') base.settings.exerciseDefaults={};
@@ -811,7 +846,7 @@
     for(let i=state.workouts.length-1;i>=0;i--){
       const ex=state.workouts[i].exercises.find(e=>e.name===exercise.name && e.unit===exercise.unit);
       const set=ex && Array.isArray(ex.sets) ? ex.sets[setIndex] : null;
-      if(set && completedSets({sets:[set]}).length){
+      if(set && hasKnownRir(set) && completedSets({sets:[set]}).length){
         return {
           load:Number.isFinite(Number(set.load)) ? clamp(Number(set.load),0,exercise.maxLoad??999) : 0,
           reps:clamp(Number(set.reps)||0,0,50)
@@ -940,7 +975,16 @@
 
 
   function completedSets(ex){
-    return ex.sets.filter(set=>Number(set.reps)>0 && ['0','1','2','3','4','4+'].includes(String(set.rir)));
+    return ex.sets.filter(set=>Number(set.reps)>0 && set.performed!==false &&
+      (set.performed===true || hasKnownRir(set)));
+  }
+
+  function hasKnownRir(set){
+    return ['0','1','2','3','4','4+'].includes(String(set.rir));
+  }
+
+  function setRirLabel(set){
+    return hasKnownRir(set)?`RIR${set.rir}`:'RIR不明';
   }
 
   function normalizeRecordedSet(ex, loadRaw, repsRaw, rirRaw){
@@ -973,20 +1017,35 @@
     if(!done.length) return '未実施';
     if(done.length<ex.sets.length) return '一部実施：次回は同条件から再開';
     const maxLoad=ex.name==='レッグプレス'?100:ex.maxLoad;
-    if(done.some((set,i)=>i>0 && Number(set.load)<Number(done[i-1].load))){
+    const bodyweight=ex.unit==='自重';
+    const min=ex.name==='ダンベル・サイドレイズ'?8:ex.min;
+    const max=ex.name==='ダンベル・サイドレイズ'?15:ex.max;
+    const capped=!bodyweight && maxLoad!=null && done.every(set=>Number(set.load)>=maxLoad);
+    const prefix=capped?`次回：器具上限 ${maxLoad} kgで`:'次回：';
+    const atTop=done.every(set=>set.reps>=max);
+    const unknown=done.some(set=>!hasKnownRir(set));
+    const noReserve=done.some(set=>String(set.rir)==='0');
+    if(!bodyweight && !capped && done.some((set,i)=>i>0 && Number(set.load)<Number(done[i-1].load))){
+      if(maxLoad!=null && Number(done[0].load)>maxLoad){
+        return `次回：器具上限 ${maxLoad} kg以下で、全セット同じ重量を維持`;
+      }
       return '次回：最初の重量を全セット維持できることを優先';
     }
-    if(done.some(set=>set.reps<ex.min)){
-      return '次回：同重量で休憩・回復・フォームを確認。下限未満が続く場合は5〜10%の減量を検討';
+    if(done.some(set=>set.reps<min)){
+      if(bodyweight) return '次回：同じ難度で休憩・回復・フォームを確認。下限未満が続く場合は可動域などで難度を調整';
+      return prefix+(capped?'':'同重量で')+'休憩・回復・フォームを確認。下限未満が続く場合は5〜10%の減量を検討';
     }
-    if(done.some(set=>String(set.rir)==='0')){
+    if(capped || bodyweight){
+      const same=bodyweight?'同じ難度':'同重量・同難度';
+      if(!atTop) return prefix+`${same}で回数を伸ばす`;
+      if(noReserve || unknown) return prefix+`${same}で継続し、${noReserve?'RIR改善':'RIRの記録'}を優先`;
+      return prefix+'可動域・停止時間・テンポ（下ろし3秒など）で難度UP';
+    }
+    if(unknown) return '次回：同重量で継続し、RIRを記録してから増量を判断';
+    if(noReserve){
       return '次回：同重量で回数を伸ばし、RIR0を減らしてから増量。RIR0だけを理由に減量しない';
     }
-    if(done.every(set=>set.reps>=ex.max)){
-      if(ex.unit==='自重') return '次回：可動域・停止時間・テンポで難度UP';
-      if(maxLoad!=null && Number(done.at(-1).load)>=maxLoad){
-        return `次回：器具上限 ${maxLoad} kgで、下ろし3秒・ボトム停止・可動域で難度UP`;
-      }
+    if(atTop){
       const next=Number((Number(done.at(-1).load)+(Number(ex.step)||1)).toFixed(2));
       return `次回：${Math.min(next,maxLoad??Infinity)} ${ex.unit}を候補（上限回数達成・余力あり）`;
     }
@@ -1014,10 +1073,10 @@
       if(item.type==='workout'){
         const w=item.data;
         const details=w.exercises.filter(e=>completedSets(e).length).map(e=>{
-          const st=completedSets(e).map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}${s.rir!==''?' RIR'+s.rir:''}`).join(' / ');
+          const st=completedSets(e).map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps} ${setRirLabel(s)}`).join(' / ');
           return `<div>${safeText(e.name)}：${safeText(st)}</div>`;
         }).join('');
-        div.insertAdjacentHTML('beforeend',`<div class="history-detail">${details||'記録あり'}</div>`);
+        div.insertAdjacentHTML('beforeend',`<div class="history-detail">${details||'実施セットのデータがありません。'}</div>`);
       }else{
         const b=item.data;
         const vals=[
@@ -1033,8 +1092,44 @@
       const remove=div.querySelector('button');
       remove.setAttribute('aria-label',title+'を削除');
       remove.addEventListener('click',()=>deleteHistoryItem(item,title));
+      if(item.type==='workout') renderWorkoutHistoryEditor(div,item.data);
       box.appendChild(div);
     });
+  }
+
+  function renderWorkoutHistoryEditor(container,workout){
+    const editor=document.createElement('details');
+    editor.className='history-detail history-edit';
+    editor.innerHTML='<summary>実施状況を編集</summary><form></form>';
+    const form=editor.querySelector('form');
+    const changes=[];
+    workout.exercises.forEach(ex=>ex.sets.forEach((set,index)=>{
+      if(!(Number(set.reps)>0)) return;
+      const label=document.createElement('label');
+      const checkbox=document.createElement('input');
+      checkbox.type='checkbox';
+      checkbox.checked=completedSets({sets:[set]}).length>0;
+      label.append(checkbox,` ${ex.name} セット${index+1}：${set.reps}回 / ${setRirLabel(set)}を実施`);
+      form.appendChild(label);
+      changes.push({set,checkbox});
+    }));
+    if(!changes.length) return;
+    const save=document.createElement('button');
+    save.className='btn';
+    save.textContent='実施状況を保存';
+    form.appendChild(save);
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      if(!changes.some(({set,checkbox})=>(completedSets({sets:[set]}).length>0)!==checkbox.checked)) return;
+      changes.forEach(({set,checkbox})=>{set.performed=checkbox.checked;});
+      markRecordChanged(workout);
+      if(saveState('#historyMessage')){
+        if($('#reportText').value) generateReport();
+        $('#historyMessage').textContent='実施状況を更新しました。';
+      }
+      renderHistory();
+    });
+    container.appendChild(editor);
   }
 
   function deleteHistoryItem(item,title){
@@ -1049,6 +1144,7 @@
       return;
     }
     renderHistory();
+    if(item.type==='body'){drawChart();assessBulk();}
     if($('#reportText').value) generateReport();
     $('#historyMessage').textContent=title+'の記録を削除しました。';
   }
@@ -1056,7 +1152,55 @@
   function avg(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;}
   function recentBodyWithWeight(){return consolidateBodyRows(state.body).filter(x=>x.weight!=null).sort((a,b)=>a.date.localeCompare(b.date));}
 
+  function shiftDate(date,days){
+    const value=new Date(date+'T00:00:00Z');
+    value.setUTCDate(value.getUTCDate()+days);
+    return value.toISOString().slice(0,10);
+  }
+
+  function rowsBetween(rows,start,end){
+    return rows.filter(row=>row.date>=start && row.date<=end);
+  }
+
+  function bodyPeriodStats(rows,end,days){
+    const start=shiftDate(end,1-days);
+    const previousEnd=shiftDate(start,-1);
+    const previousStart=shiftDate(start,-days);
+    const current=rowsBetween(rows,start,end);
+    const previous=rowsBetween(rows,previousStart,previousEnd);
+    const metrics={};
+    for(const key of ['weight','fat']){
+      const values=rows=>rows.map(row=>row[key]).filter(Number.isFinite);
+      const now=values(current), before=values(previous);
+      const mean=avg(now), previousMean=avg(before);
+      metrics[key]={mean,previousMean,count:now.length,previousCount:before.length,
+        delta:mean===null || previousMean===null?null:mean-previousMean};
+    }
+    return {start,end,previousStart,previousEnd,metrics};
+  }
+
+  function bodyTrendLines(rows,end,includeRecent=true){
+    const lines=[];
+    if(includeRecent){
+      const weights=rows.filter(row=>row.date<=end && row.weight!=null).slice(-7).map(row=>row.weight);
+      lines.push(`直近7件平均（体重） ${weights.length?avg(weights).toFixed(2)+'kg':'未測定'}（${weights.length}件）`);
+    }
+    for(const days of [7,30]){
+      const {start,previousStart,previousEnd,metrics}=bodyPeriodStats(rows,end,days);
+      lines.push(`直近${days}日間（${start}〜${end}） / 前の${days}日間（${previousStart}〜${previousEnd}）`);
+      for(const [key,label,unit,deltaUnit] of [['weight','体重','kg','kg'],['fat','体脂肪率','%','ポイント']]){
+        const {mean,previousMean,count,previousCount,delta}=metrics[key];
+        const format=value=>value===null?'未測定':value.toFixed(2)+unit;
+        const difference=delta===null?'比較不可':`${Number(delta.toFixed(2))>0?'+':''}${Number(delta.toFixed(2)).toFixed(2)}${deltaUnit}`;
+        const confidence=count<3 || previousCount<3?' / 測定が少なく傾向判定の信頼性が低い':'';
+        lines.push(`${label}平均 ${format(mean)}（${count}件） / 前期 ${format(previousMean)}（${previousCount}件） / 増減 ${difference}${confidence}`);
+      }
+    }
+    return lines;
+  }
+
   function assessBulk(){
+    $('#bodyTrends').textContent=bodyTrendLines(state.body,today()).join('\n');
     const box=$('#bulkAssessment');
     const rows=recentBodyWithWeight();
     if(rows.length<4){box.textContent='体重データが4件以上たまると、増量ペースを判定します。';return;}
@@ -1106,28 +1250,79 @@
     for(let i=0;i<rows.length;i+=step){const x=pad.l+W*(i/(rows.length-1));ctx.fillText(rows[i].date.slice(5),x-14,cssH-8);}
   }
 
+  function reportPreferences(kind){
+    const saved=state.settings.reportPeriods?.[kind];
+    return {period:saved?.period??(kind==='workout'?'latest':'7'),
+      start:saved?.start??shiftDate(today(),-6),end:saved?.end??today()};
+  }
+
+  function setReportControls(){
+    for(const kind of ['workout','body']){
+      const {period,start,end}=reportPreferences(kind);
+      const select=$('#'+kind+'ReportPeriod');
+      select.value=period;
+      if(!select.value) select.selectedIndex=0;
+      $('#'+kind+'ReportDates').hidden=select.value!=='custom';
+      for(const [suffix,value] of [['Start',start],['End',end]]){
+        const input=$('#'+kind+'Report'+suffix);
+        input.value=value;
+        renderDateControl(input);
+      }
+    }
+  }
+
+  function readReportControls(kind){
+    return {period:$('#'+kind+'ReportPeriod').value,
+      start:$('#'+kind+'ReportStart').value,end:$('#'+kind+'ReportEnd').value};
+  }
+
+  function isReportPending(row,through){
+    const revision=row.reportRevision??0;
+    return revision>through && row.reportedRevision!==revision;
+  }
+
+  function selectReportRows(rows,{period,start,end},date,through){
+    const sorted=[...rows].sort((a,b)=>a.date.localeCompare(b.date) || (a.id??0)-(b.id??0));
+    if(period==='latest') return sorted.slice(-1);
+    if(period==='all') return sorted;
+    if(period==='pending') return sorted.filter(row=>isReportPending(row,through));
+    if(period==='custom') return rowsBetween(sorted,start,end);
+    return rowsBetween(sorted,shiftDate(date,1-Number(period)),date);
+  }
+
   function generateReport(){
-    const through=state.reportThrough??-1;
-    const pending=row=>(row.reportRevision??0)>through;
-    const workouts=state.workouts.filter(pending).sort((a,b)=>a.date.localeCompare(b.date));
-    const body=consolidateBodyRows(state.body);
-    const measurements=body.filter(pending);
-    const hasRecords=workouts.length>0 || measurements.length>0;
-    reportPreviewRevision=hasRecords?(state.reportRevision||0):null;
-    $('#markReport').disabled=!hasRecords;
-    if(!hasRecords){
-      $('#reportText').value='';
+    const workoutRange=readReportControls('workout');
+    const bodyRange=readReportControls('body');
+    reportPreview=[];
+    $('#markReport').disabled=true;
+    $('#reportText').value='';
+    if([workoutRange,bodyRange].some(range=>range.period==='custom' && (!range.start || !range.end || range.start>range.end))){
+      $('#reportMessage').textContent='任意の期間は開始日と終了日を順に指定してください。';
       return false;
     }
+    const date=today();
+    const through=state.reportThrough??-1;
+    const workouts=selectReportRows(state.workouts,workoutRange,date,through);
+    const measurements=selectReportRows(state.body,bodyRange,date,through);
+    if(!workouts.length && !measurements.length){
+      $('#reportMessage').textContent='選択した期間に報告する記録がありません。';
+      return false;
+    }
+    reportPreview=[
+      ...workouts.filter(row=>isReportPending(row,through)).map(row=>({workout:row,revision:row.reportRevision??0})),
+      ...measurements.filter(row=>isReportPending(row,through)).map(row=>({bodyDate:row.date,revision:row.reportRevision??0}))
+    ];
+    $('#markReport').disabled=!reportPreview.length;
 
     const lines=['【トレーニング・体組成報告】'];
     if(workouts.length) lines.push('', '【トレーニング】');
     workouts.forEach(w=>{
       lines.push(`${w.date} / ${planLabel(w.plan)}`);
-      w.exercises.forEach(e=>{
+      const exercises=w.exercises.filter(e=>completedSets(e).length);
+      if(!exercises.length) lines.push('実施セットのデータがありません。');
+      exercises.forEach(e=>{
         const done=completedSets(e);
-        if(!done.length)return;
-        const sets=done.map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}(RIR${s.rir})`).join(', ');
+        const sets=done.map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}(${setRirLabel(s)})`).join(', ');
         lines.push(`・${e.name}: ${sets}`);
         lines.push(`  → ${recommendation(e)}`);
       });
@@ -1149,9 +1344,11 @@
       if(row.source) lines.push(`取込元: ${row.source}`);
       if(row.memo) lines.push(`メモ: ${row.memo}`);
     });
+    const trendEnd=bodyRange.period==='custom'?bodyRange.end:date;
+    lines.push('', '【体組成の移動平均】', ...bodyTrendLines(state.body,trendEnd,false));
     if(measurements.length){
-      const weights=body.filter(x=>x.weight!=null).slice(-7).map(x=>x.weight);
-      if(weights.length>=2) lines.push(`直近${weights.length}件の平均体重: ${avg(weights).toFixed(2)}kg`);
+      const weights=measurements.filter(x=>x.weight!=null).slice(-7).map(x=>x.weight);
+      if(weights.length>=2) lines.push(`報告対象の直近${weights.length}件の平均体重: ${avg(weights).toFixed(2)}kg`);
     }
     lines.push('', '目標：腹筋の割れた痩せマッチョ。現在は筋肉量を増やしつつ体脂肪増加を抑えるリーンバルク。');
     lines.push('この記録を見て、①次回各種目の重量/回数 ②摂取カロリー ③必要ならメニュー変更 を指示してください。');
@@ -1298,16 +1495,52 @@
 
   function generateReportMessage(){
     const generated=generateReport();
-    $('#reportMessage').textContent=generated?'報告文を生成しました。':'報告する新しい記録はありません。';
+    if(generated) $('#reportMessage').textContent='報告文を生成しました。';
     return generated;
   }
 
+  setReportControls();
+  for(const kind of ['workout','body']){
+    for(const suffix of ['Period','Start','End']){
+      $('#'+kind+'Report'+suffix).addEventListener('change',()=>{
+        const preferences=readReportControls(kind);
+        $('#'+kind+'ReportDates').hidden=preferences.period!=='custom';
+        state.settings.reportPeriods={...state.settings.reportPeriods,[kind]:preferences};
+        const hadPreview=Boolean($('#reportText').value);
+        reportPreview=[];
+        $('#markReport').disabled=true;
+        $('#reportText').value='';
+        $('#reportMessage').textContent='';
+        if(!saveState('#reportMessage')){
+          setReportControls();
+          renderHistory();
+          return;
+        }
+        if(hadPreview) generateReportMessage();
+      });
+    }
+  }
   $('#generateReport').addEventListener('click',generateReportMessage);
   $('#markReport').addEventListener('click',()=>{
-    if(reportPreviewRevision===null) return;
-    state.reportThrough=reportPreviewRevision;
-    if(!saveState('#reportMessage')) return;
-    reportPreviewRevision=null;
+    const bodyByDate=new Map(state.body.map(row=>[row.date,row]));
+    const workouts=new Set(state.workouts);
+    const unchanged=reportPreview.flatMap(({workout,bodyDate,revision})=>{
+      const row=workout?(workouts.has(workout)?workout:null):bodyByDate.get(bodyDate);
+      return row && (row.reportRevision??0)===revision?[row]:[];
+    });
+    if(!unchanged.length){
+      $('#markReport').disabled=true;
+      $('#reportMessage').textContent='表示中の記録は更新されています。報告文を再生成してください。';
+      return;
+    }
+    unchanged.forEach(row=>{row.reportedRevision=row.reportRevision??0;});
+    if(!saveState('#reportMessage')){
+      reportPreview=[];
+      $('#markReport').disabled=true;
+      renderHistory();
+      return;
+    }
+    reportPreview=[];
     $('#markReport').disabled=true;
     $('#reportMessage').textContent='表示中の記録を報告済みにしました。';
   });
@@ -1358,6 +1591,7 @@
         if(!x||!Array.isArray(x.workouts)||!Array.isArray(x.body))throw new Error();
         state=normalizeState(x);
         if(!saveState('#settingsMessage',true)) return;
+        setReportControls();
         if($('#reportText').value) generateReport();
         renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='バックアップを読み込みました。';
       }catch(err){$('#settingsMessage').textContent='対応したJSONではありません。';}
@@ -1368,6 +1602,7 @@
     if(confirm('トレーニング・体組成の全記録を削除します。よろしいですか？')){
       state=normalizeState({workouts:[],body:[]});
       if(!saveState('#settingsMessage',true)) return;
+      setReportControls();
       if($('#reportText').value) generateReport();
       renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='全データを削除しました。';
     }
