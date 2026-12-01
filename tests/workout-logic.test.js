@@ -22,13 +22,23 @@ const productionCode = [
   extractFunction('completedSets', 'normalizeRecordedSet'),
   extractFunction('normalizeRecordedSet', 'collectWorkout'),
   extractFunction('recommendation', 'bodyVal'),
-  `globalThis.__api = { completedSets, normalizeRecordedSet, recommendation };`
+  extractFunction('legacyRirSets', 'historyRecommendation'),
+  extractFunction('historyRecommendation', 'reportWorkoutLines'),
+  extractFunction('reportWorkoutLines', 'renderLegacyControls'),
+  extractFunction('mergeSources', 'consolidateBodyRows'),
+  extractFunction('consolidateBodyRows', 'normalizeState'),
+  extractFunction('avg', 'recentBodyWithWeight'),
+  extractFunction('calendarRows', 'bodyAverageLines'),
+  extractFunction('bodyAverageLines', 'reportSelection'),
+  extractFunction('reportSelection', 'assessBulk'),
+  `const planLabel = plan => plan;`,
+  `globalThis.__api = { completedSets, normalizeRecordedSet, recommendation, legacyRirSets, reportWorkoutLines, calendarRows, bodyAverageLines, reportSelection };`
 ].join('\n\n');
 
 const context = { console };
 vm.createContext(context);
 vm.runInContext(productionCode, context, { filename: 'production-workout-logic.js' });
-const { completedSets, normalizeRecordedSet, recommendation } = context.__api;
+const { completedSets, normalizeRecordedSet, recommendation, legacyRirSets, reportWorkoutLines, calendarRows, bodyAverageLines, reportSelection } = context.__api;
 
 let passed = 0;
 let failed = 0;
@@ -209,6 +219,39 @@ function eq(name, actual, expected) {
   const ex = {unit:'kg',start:''};
   eq('Extra weight not entered: ignored', normalizeRecordedSet(ex,'',12,'2').ignored, true);
   eq('Extra weight explicitly entered: counted', normalizeRecordedSet(ex,'25',12,'2').ignored, false);
+}
+
+
+{
+  const ex={name:'レッグプレス',unit:'kg',min:10,max:15,step:10,sets:[{load:100,reps:15,rir:'2'},{load:100,reps:15,rir:'1'},{load:100,reps:15,rir:'0'}]};
+  const rec=recommendation(ex);
+  assert('Equipment max with RIR0: cap and reserve first',rec.includes('器具上限 100')&&rec.includes('RIR1〜2')&&!rec.includes('110'),rec);
+}
+{
+  const ex={name:'ロー',unit:'kg',min:8,max:12,step:2,sets:[{load:18,reps:12,rir:''},{load:18,reps:12,rir:'2'},{load:18,reps:0,rir:''}]};
+  const w={date:'2026-11-23',plan:'B',exercises:[ex]};
+  eq('Legacy candidates exclude new empty sets',legacyRirSets(ex).length,1);
+  assert('Unknown legacy clearly separated',reportWorkoutLines(w).join(' ').includes('実施未確認'));
+  eq('Unknown legacy not counted as completed',completedSets(ex).length,1);
+  ex.sets[0].legacyStatus='confirmed';
+  const confirmed=reportWorkoutLines(w).join(' ');
+  assert('Confirmed legacy retains unknown RIR',confirmed.includes('RIR不明・実施確認済み')&&confirmed.includes('自動判定保留'));
+  eq('Confirmation preserves original RIR',ex.sets[0].rir,'');
+  ex.sets[0].legacyStatus='skipped';
+  assert('Skipped legacy not reported',!reportWorkoutLines(w).join(' ').includes('旧記録'));
+}
+{
+  const rows=[{date:'2026-11-24',weight:100},{date:'2026-11-25',weight:60,fat:15},{date:'2026-12-01',weight:62},{date:'2026-12-01',weight:64},{date:'2026-12-02',weight:100}];
+  eq('7-day calendar includes boundary and excludes future',calendarRows(rows,7,'2026-12-01').length,3);
+  const lines=bodyAverageLines(rows,'2026-12-01').join(' ');
+  assert('Calendar average deduplicates and reports independent counts',lines.includes('62.00kg（2/7日測定）')&&lines.includes('15.00%（1/7日測定）'),lines);
+  assert('No measurement is not zero',bodyAverageLines([],'2026-12-01').join(' ').includes('データなし'));
+  const data=[{date:'2026-11-25',reportRevision:1},{date:'2026-12-01',reportRevision:2},{date:'2026-10-01',reportRevision:3}];
+  eq('Pending reports include old updated record',reportSelection(data,[],'pending','2026-12-01',1).workouts.length,2);
+  eq('Date range includes already reported records',reportSelection(data,[],'7','2026-12-01',1).workouts.length,2);
+  eq('30-day date range',reportSelection(data,[],'30','2026-12-01',1).workouts.length,2);
+  eq('90-day date range',reportSelection(data,[],'90','2026-12-01',1).workouts.length,3);
+  eq('All period ignores report revision',reportSelection(data,[],'all','2026-12-01',99).workouts.length,3);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

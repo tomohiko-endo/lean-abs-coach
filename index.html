@@ -304,6 +304,8 @@
         </div>
       </div>
 
+      <div class="section-title"><div><h2>体組成の平均</h2><p>測定のない日は補完しません</p></div></div>
+      <div id="bodyAverages" class="card hint"></div>
       <div class="section-title"><div><h2>増量判定</h2></div></div>
       <div id="bulkAssessment" class="card hint">データが7件ほどたまると、体重増加ペースを判定します。</div>
     </section>
@@ -320,7 +322,8 @@
     <section id="view-report" class="view" aria-labelledby="tab-report">
       <div class="section-title"><div><h2>ChatGPTへ報告</h2><p>直近の記録をまとめて貼り付け</p></div></div>
       <div class="card">
-        <p class="hint" style="margin-top:0">前回の「報告済みにする」以降に保存・更新した記録をまとめます。初回は全履歴が対象です。報告を送ったら「報告済みにする」を押してください。</p>
+        <div class="field"><label for="reportPeriod">報告期間</label><select id="reportPeriod"><option value="pending">前回報告以降（未報告）</option><option value="7">直近7日間</option><option value="30">直近30日間</option><option value="90">直近90日間</option><option value="all">全期間</option></select></div>
+        <p class="hint">「前回報告以降」は初回のみ全履歴が対象です。送信後に「報告済みにする」を押してください。期間指定の報告は報告済みの状態を変更しません。</p>
         <div class="actions">
           <button id="generateReport" class="btn primary" type="button">報告文を生成</button>
           <button id="copyReport" class="btn soft" type="button">コピー</button>
@@ -361,7 +364,7 @@
       <div class="card version-card">
         <div class="split">
           <div><strong>アプリ情報</strong><div class="mini">現在のバージョンと更新内容</div></div>
-          <span class="status ok">v7.4.0</span>
+          <span class="status ok">v7.5.0</span>
         </div>
         <p class="hint">画面が古いままの場合は「最新版を確認・再読み込み」を押してください。記録データは消さず、PWAのキャッシュだけを更新します。</p>
         <div class="actions"><button id="forceUpdate" class="btn primary" type="button">最新版を確認・再読み込み</button></div>
@@ -369,7 +372,8 @@
         <details open>
           <summary>更新履歴</summary>
           <div class="changelog">
-            <div class="change-item"><div class="change-head"><span class="change-version">v7.4.0</span><span class="change-current">現在</span></div><div class="change-text">前回の報告以降に保存・更新した筋トレと体組成の全記録を報告できます。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.5.0</span><span class="change-current">現在</span></div><div class="change-text">旧RIR未入力記録の実施確認、報告期間選択、実日数の体組成平均、器具上限判定を改善。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.4.0</span></div><div class="change-text">前回の報告以降に保存・更新した筋トレと体組成の全記録を報告できます。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.3.1</span></div><div class="change-text">体組成の日付欄がカードの内側に収まるように修正。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.3.0</span></div><div class="change-text">実施日の表示枠を作り直し、ヘッダー・指標・種目カード・下部ナビのデザインを刷新。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.2.0</span></div><div class="change-text">履歴の個別削除を追加。実施日欄のはみ出しを修正し、全画面の配色と余白を更新。</div></div>
@@ -419,7 +423,7 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'leanAbsCoach.v1';
-  const APP_VERSION = '7.4.0';
+  const APP_VERSION = '7.5.0';
 
   const plans = {
     A: [
@@ -811,7 +815,7 @@
     for(let i=state.workouts.length-1;i>=0;i--){
       const ex=state.workouts[i].exercises.find(e=>e.name===exercise.name && e.unit===exercise.unit);
       const set=ex && Array.isArray(ex.sets) ? ex.sets[setIndex] : null;
-      if(set && completedSets({sets:[set]}).length){
+      if(set && (completedSets({sets:[set]}).length || legacyRirSets({sets:[set]}).some(s=>s.legacyStatus==='confirmed'))){
         return {
           load:Number.isFinite(Number(set.load)) ? clamp(Number(set.load),0,exercise.maxLoad??999) : 0,
           reps:clamp(Number(set.reps)||0,0,50)
@@ -979,6 +983,10 @@
     if(done.some(set=>set.reps<ex.min)){
       return '次回：同重量で休憩・回復・フォームを確認。下限未満が続く場合は5〜10%の減量を検討';
     }
+    if(maxLoad!=null && ex.unit!=='自重' && done.every(set=>Number(set.load)>=maxLoad)){
+      if(done.some(set=>String(set.rir)==='0') || !done.every(set=>set.reps>=ex.max)) return `次回：器具上限 ${maxLoad} kgを維持。まず目標回数をRIR1〜2で揃え、余力が出たら下ろし3秒・ボトム停止・可動域で難度UP`;
+      return `次回：器具上限 ${maxLoad} kgで、下ろし3秒・ボトム停止・可動域で難度UP`;
+    }
     if(done.some(set=>String(set.rir)==='0')){
       return '次回：同重量で回数を伸ばし、RIR0を減らしてから増量。RIR0だけを理由に減量しない';
     }
@@ -994,6 +1002,58 @@
   }
 
   function bodyVal(id){const v=$(id).value.trim(); return v===''?null:Number(v);}
+  function legacyRirSets(ex){
+    return (ex.sets||[]).filter(s=>Number(s.reps)>0 && ['', '—', '-'].includes(String(s.rir??'').trim()));
+  }
+
+  function historyRecommendation(ex){
+    if(legacyRirSets(ex).some(s=>s.legacyStatus!=='skipped')) return '次回：旧記録のRIRが不明のため自動判定保留';
+    return recommendation(ex);
+  }
+
+  function reportWorkoutLines(w){
+    const lines=[];
+    for(const e of w.exercises){
+      const known=completedSets(e);
+      const legacy=legacyRirSets(e).filter(s=>s.legacyStatus!=='skipped');
+      const fmt=s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}`;
+      const performed=e.sets.filter(s=>known.includes(s)||legacy.includes(s)&&s.legacyStatus==='confirmed');
+      if(performed.length){
+        lines.push(`・${e.name}: ${performed.map(s=>`${fmt(s)}(${known.includes(s)?'RIR'+s.rir:'RIR不明・実施確認済み'})`).join(', ')}`);
+        lines.push(`  → ${historyRecommendation(e)}`);
+      }
+      const unknown=legacy.filter(s=>s.legacyStatus!=='confirmed');
+      if(unknown.length) lines.push(`・${e.name} 旧記録・実施未確認（実施集計・次回判定対象外）: ${unknown.map(fmt).join(', ')}`);
+    }
+    return lines.length?[`${w.date} / ${planLabel(w.plan)}`,...lines]:[];
+  }
+
+  function renderLegacyControls(div,w){
+    w.exercises.forEach(e=>{
+      legacyRirSets(e).forEach(s=>{
+        const field=document.createElement('div');
+        field.className='field';
+        const label=document.createElement('label');
+        label.textContent=`旧記録 ${e.name} セット${e.sets.indexOf(s)+1}：${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}（RIR不明）`;
+        const select=document.createElement('select');
+        select.setAttribute('aria-label',label.textContent+' 実施状況');
+        [['unknown','実施未確認'],['confirmed','実施済み（RIR不明）'],['skipped','未実施']].forEach(([value,text])=>select.add(new Option(text,value)));
+        select.value=['confirmed','skipped'].includes(s.legacyStatus)?s.legacyStatus:'unknown';
+        select.addEventListener('change',()=>{
+          s.legacyStatus=select.value;
+          markRecordChanged(w);
+          if(!saveState('#historyMessage')){renderHistory();return;}
+          renderHistory();
+          if($('#reportText').value)generateReport();
+          $('#historyMessage').textContent='旧記録の実施状況を保存しました。元の回数とRIRは保持しています。';
+        });
+        label.appendChild(select);
+        field.appendChild(label);
+        div.appendChild(field);
+      });
+    });
+  }
+
   function safeText(s){return String(s||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));}
 
   function renderHistory(){
@@ -1017,7 +1077,8 @@
           const st=completedSets(e).map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}${s.rir!==''?' RIR'+s.rir:''}`).join(' / ');
           return `<div>${safeText(e.name)}：${safeText(st)}</div>`;
         }).join('');
-        div.insertAdjacentHTML('beforeend',`<div class="history-detail">${details||'記録あり'}</div>`);
+        div.insertAdjacentHTML('beforeend',`<div class="history-detail">${details||'RIR入力済みのセットなし'}</div>`);
+        renderLegacyControls(div,w);
       }else{
         const b=item.data;
         const vals=[
@@ -1056,7 +1117,34 @@
   function avg(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;}
   function recentBodyWithWeight(){return consolidateBodyRows(state.body).filter(x=>x.weight!=null).sort((a,b)=>a.date.localeCompare(b.date));}
 
+  function calendarRows(rows,days,end){
+    const finish=Date.parse(end+'T00:00:00Z');
+    if(!Number.isFinite(finish)||!Number.isInteger(days)||days<1)return [];
+    const start=new Date(finish-(days-1)*86400000).toISOString().slice(0,10);
+    return rows.filter(r=>r.date>=start&&r.date<=end);
+  }
+
+  function bodyAverageLines(rows,end){
+    const body=consolidateBodyRows(rows);
+    const measured=body.filter(r=>r.date<=end&&r.weight!=null).slice(-7);
+    const lines=[];
+    if(measured.length)lines.push(`直近${measured.length}件の平均体重（測定件数）: ${avg(measured.map(r=>r.weight)).toFixed(2)}kg`);
+    for(const days of [7,30]){
+      const period=calendarRows(body,days,end);
+      const weights=period.filter(r=>r.weight!=null).map(r=>r.weight);
+      const fats=period.filter(r=>r.fat!=null).map(r=>r.fat);
+      lines.push(`直近${days}日間（${end}まで）: 平均体重 ${weights.length?avg(weights).toFixed(2)+'kg（'+weights.length+'/'+days+'日測定）':'データなし'} / 平均体脂肪率 ${fats.length?avg(fats).toFixed(2)+'%（'+fats.length+'/'+days+'日測定）':'データなし'}`);
+    }
+    return lines;
+  }
+
+  function reportSelection(workouts,body,mode,end,through){
+    const pick=rows=>mode==='pending'?rows.filter(r=>(r.reportRevision??0)>through):mode==='all'?rows:calendarRows(rows,Number(mode),end);
+    return {workouts:pick(workouts).slice().sort((a,b)=>a.date.localeCompare(b.date)),measurements:pick(body).slice().sort((a,b)=>a.date.localeCompare(b.date))};
+  }
+
   function assessBulk(){
+    $('#bodyAverages').innerHTML=bodyAverageLines(state.body,today()).map(line=>`<div>${safeText(line)}</div>`).join('');
     const box=$('#bulkAssessment');
     const rows=recentBodyWithWeight();
     if(rows.length<4){box.textContent='体重データが4件以上たまると、増量ペースを判定します。';return;}
@@ -1107,31 +1195,21 @@
   }
 
   function generateReport(){
-    const through=state.reportThrough??-1;
-    const pending=row=>(row.reportRevision??0)>through;
-    const workouts=state.workouts.filter(pending).sort((a,b)=>a.date.localeCompare(b.date));
+    const mode=$('#reportPeriod').value;
     const body=consolidateBodyRows(state.body);
-    const measurements=body.filter(pending);
-    const hasRecords=workouts.length>0 || measurements.length>0;
-    reportPreviewRevision=hasRecords?(state.reportRevision||0):null;
-    $('#markReport').disabled=!hasRecords;
+    const {workouts,measurements}=reportSelection(state.workouts,body,mode,today(),state.reportThrough??-1);
+    const workoutLines=workouts.map(reportWorkoutLines).filter(lines=>lines.length);
+    const hasRecords=workoutLines.length>0 || measurements.length>0;
+    reportPreviewRevision=hasRecords&&mode==='pending'?(state.reportRevision||0):null;
+    $('#markReport').disabled=reportPreviewRevision===null;
     if(!hasRecords){
       $('#reportText').value='';
       return false;
     }
 
     const lines=['【トレーニング・体組成報告】'];
-    if(workouts.length) lines.push('', '【トレーニング】');
-    workouts.forEach(w=>{
-      lines.push(`${w.date} / ${planLabel(w.plan)}`);
-      w.exercises.forEach(e=>{
-        const done=completedSets(e);
-        if(!done.length)return;
-        const sets=done.map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}(RIR${s.rir})`).join(', ');
-        lines.push(`・${e.name}: ${sets}`);
-        lines.push(`  → ${recommendation(e)}`);
-      });
-    });
+    lines.push(`報告期間: ${mode==='pending'?'前回報告以降':mode==='all'?'全期間':'直近'+mode+'日間（'+today()+'まで）'}`);
+    if(workoutLines.length) lines.push('', '【トレーニング】',...workoutLines.flat());
 
     if(measurements.length) lines.push('', '【体組成・食事】');
     measurements.forEach(row=>{
@@ -1149,10 +1227,7 @@
       if(row.source) lines.push(`取込元: ${row.source}`);
       if(row.memo) lines.push(`メモ: ${row.memo}`);
     });
-    if(measurements.length){
-      const weights=body.filter(x=>x.weight!=null).slice(-7).map(x=>x.weight);
-      if(weights.length>=2) lines.push(`直近${weights.length}件の平均体重: ${avg(weights).toFixed(2)}kg`);
-    }
+    if(body.length)lines.push('', '【体組成の平均（報告期間とは独立）】',...bodyAverageLines(body,today()));
     lines.push('', '目標：腹筋の割れた痩せマッチョ。現在は筋肉量を増やしつつ体脂肪増加を抑えるリーンバルク。');
     lines.push('この記録を見て、①次回各種目の重量/回数 ②摂取カロリー ③必要ならメニュー変更 を指示してください。');
     $('#reportText').value=lines.join('\n');
@@ -1298,13 +1373,14 @@
 
   function generateReportMessage(){
     const generated=generateReport();
-    $('#reportMessage').textContent=generated?'報告文を生成しました。':'報告する新しい記録はありません。';
+    $('#reportMessage').textContent=generated?'報告文を生成しました。':'選択した期間に報告対象の記録はありません。';
     return generated;
   }
 
   $('#generateReport').addEventListener('click',generateReportMessage);
+  $('#reportPeriod').addEventListener('change',generateReportMessage);
   $('#markReport').addEventListener('click',()=>{
-    if(reportPreviewRevision===null) return;
+    if(reportPreviewRevision===null || $('#reportPeriod').value!=='pending') return;
     state.reportThrough=reportPreviewRevision;
     if(!saveState('#reportMessage')) return;
     reportPreviewRevision=null;
