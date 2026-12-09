@@ -128,6 +128,10 @@
     .history-detail{font-size:13px;line-height:1.55;margin-top:6px}
     .rec{margin-top:7px;padding:9px 10px;border-radius:10px;background:var(--surface);font-size:12px}
     .chart-wrap{overflow:hidden}
+    .step-chart{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px;height:106px;align-items:end;border-bottom:1px solid var(--line)}
+    .step-bar{background:var(--weight);min-height:2px;border-radius:2px 2px 0 0}
+    .step-bar.partial{background:var(--muted);opacity:.6}
+    .step-scale{display:flex;justify-content:space-between;gap:4px;font-size:12px;color:var(--muted);margin-top:6px}
     canvas{display:block;width:100%;height:210px}
     .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
     .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
@@ -190,7 +194,7 @@
         <h1>Lean Abs Coach</h1>
         <p>腹筋の割れた痩せマッチョをつくる記録アプリ</p>
       </div>
-      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.4.0</div></div>
+      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.6.0</div></div>
     </header>
 
     <section class="grid kpis">
@@ -245,22 +249,23 @@
       <div class="section-title"><div><h2>体組成・食事</h2><p>朝の体重と腹囲を優先して追跡</p></div></div>
       <div class="card health-import">
         <div class="split">
-          <div><strong>HealthPlanetから取り込み</strong><div class="mini">HealthPlanet → Appleヘルスケア → ショートカット</div></div>
+          <div><strong>Appleヘルスケアから取り込み</strong><div class="mini">体重・体脂肪率・iPhoneの歩数</div></div>
           <span class="status ok">iPhone</span>
         </div>
-        <p class="hint">【v6.5 安定モード】直近7日分の体重・体脂肪率をショートカットで取得し、アプリへ自動で戻ります。戻った直後にクリップボードからの自動取り込みも試みますが、iOSのセキュリティ制限で自動読み取りが許可されない場合は「② 戻ったら取り込む」を1回押してください。同じ日付は体重・体脂肪率だけ上書きし、腹囲・食事・メモは残します。</p>
+        <p class="hint">ショートカット1回で直近7日分の体重・体脂肪率・歩数を取得します。復帰後に自動取り込みを試みます。iOSがクリップボードの読み取りを許可しない場合は「② 戻ったら取り込む」を押してください。同じ日付には取得した値を上書きし、腹囲・食事・メモは保持します。</p>
         <div class="actions">
           <button id="importHealth" class="btn primary" type="button">① 直近7日分を取得</button>
           <button id="pasteHealth" class="btn soft" type="button">② 戻ったら取り込む</button>
         </div>
         <div id="healthImportMessage" class="msg" aria-live="polite"></div>
         <details>
-          <summary>ショートカット設定（v6.5・安定版）</summary>
+          <summary>ショートカット設定</summary>
           <ol class="health-steps">
             <li>体重を「開始日＝過去7日以内」「開始日・古い順」「上限OFF」で検索します。</li>
             <li>検索結果を繰り返し、各サンプルから「値」「開始日」を取得し、開始日を <code>yyyy-MM-dd</code> に書式設定。<code>type=weight&amp;value=値&amp;date=日付</code> を作り、終了後の「繰り返しの結果」を <code>WeightLines</code> に設定します。</li>
             <li>体脂肪率も同様に <code>type=fat&amp;value=値&amp;date=日付</code> を作り、終了後の結果を <code>FatLines</code> に設定します。</li>
-            <li>「リスト」に <code>WeightLines</code> と <code>FatLines</code> を入れ、「改行」で結合します。</li>
+            <li><a href="https://github.com/tomohiko-endo/lean-abs-coach/blob/main/SHORTCUT_STEPS.md">iPhoneの歩数を追加する手順</a>に沿って、iPhone由来のサンプルを日別に合計した <code>StepsLines</code> を作ります。</li>
+            <li>「リスト」に <code>WeightLines</code>、<code>FatLines</code>、<code>StepsLines</code> を入れ、「改行」で結合します。</li>
             <li>「結合済みのテキスト」を「クリップボードにコピー」します。</li>
             <li>その下に「URL」または「テキスト」を追加し、下の【アプリ復帰URL】を貼り付け、そのURLを「URLを開く」で開きます。これでLean Abs Coachへ自動で戻ります。</li>
             <li>【ショートカットの入力】【URLをエンコード】【停止して出力】は使いません。ショートカット上部の「入力を受け取る」行も不要です。</li>
@@ -268,7 +273,6 @@
           <div class="health-code" id="returnUrlPreview">アプリ復帰URLを準備中…</div>
           <div class="actions"><button id="copyReturnUrl" class="btn soft" type="button">アプリ復帰URLをコピー</button></div>
           <p class="hint" style="margin-bottom:0">「アプリ復帰URLをコピー」は初回設定時だけ使います。以後は「① 直近7日分を取得」→アプリへ自動復帰→自動取り込みを試行し、iOSにブロックされた場合だけ「②」を押す運用です。</p>
-        </details>
         </details>
       </div>
       <div class="card">
@@ -284,6 +288,7 @@
           <div class="field"><label for="waist">腹囲 cm</label><input id="waist" type="number" inputmode="decimal" step="0.1" min="50" max="150" placeholder="任意"></div>
           <div class="field"><label for="fat">体脂肪率 %</label><input id="fat" type="number" inputmode="decimal" step="0.1" min="3" max="50" placeholder="15.0"></div>
           <div class="field"><label for="muscle">筋肉量 kg</label><input id="muscle" type="number" inputmode="decimal" step="0.1" min="20" max="100" placeholder="49.0"></div>
+          <div class="field"><label for="steps">歩数</label><input id="steps" type="number" inputmode="numeric" min="0" step="1" placeholder="任意"></div>
           <div class="field"><label for="calories">摂取 kcal</label><input id="calories" type="number" inputmode="numeric" step="10" min="500" max="6000" placeholder="2550"></div>
           <div class="field"><label for="protein">P g</label><input id="protein" type="number" inputmode="decimal" step="1" min="0" max="400" placeholder="135"></div>
           <div class="field"><label for="fatGram">F g</label><input id="fatGram" type="number" inputmode="decimal" step="1" min="0" max="250" placeholder="65"></div>
@@ -302,6 +307,15 @@
           <span><i class="dot waist"></i>腹囲</span>
           <span><i class="dot fat"></i>体脂肪率</span>
         </div>
+      </div>
+
+      <div class="section-title"><div><h2>日別歩数</h2><p>過去30日と今日</p></div></div>
+      <div class="card">
+        <p id="stepToday"></p>
+        <p id="stepAverages" class="hint"></p>
+        <div id="stepChart" class="step-chart" role="list" aria-label="日別歩数グラフ"></div>
+        <div id="stepScale" class="step-scale" aria-hidden="true"></div>
+        <p class="hint">空欄は欠測。薄い棒は途中経過です。平均は昨日までの確定値のみで集計します。</p>
       </div>
 
       <div class="section-title"><div><h2>増量判定</h2></div></div>
@@ -361,7 +375,7 @@
       <div class="card version-card">
         <div class="split">
           <div><strong>アプリ情報</strong><div class="mini">現在のバージョンと更新内容</div></div>
-          <span class="status ok">v7.4.0</span>
+          <span class="status ok">v7.6.0</span>
         </div>
         <p class="hint">画面が古いままの場合は「最新版を確認・再読み込み」を押してください。記録データは消さず、PWAのキャッシュだけを更新します。</p>
         <div class="actions"><button id="forceUpdate" class="btn primary" type="button">最新版を確認・再読み込み</button></div>
@@ -369,7 +383,8 @@
         <details open>
           <summary>更新履歴</summary>
           <div class="changelog">
-            <div class="change-item"><div class="change-head"><span class="change-version">v7.4.0</span><span class="change-current">現在</span></div><div class="change-text">前回の報告以降に保存・更新した筋トレと体組成の全記録を報告できます。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.6.0</span><span class="change-current">現在</span></div><div class="change-text">iPhoneの歩数を体重・体脂肪率とまとめて取り込み、日別グラフと平均に表示します。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.4.0</span></div><div class="change-text">前回の報告以降に保存・更新した筋トレと体組成の全記録を報告できます。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.3.1</span></div><div class="change-text">体組成の日付欄がカードの内側に収まるように修正。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.3.0</span></div><div class="change-text">実施日の表示枠を作り直し、ヘッダー・指標・種目カード・下部ナビのデザインを刷新。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.2.0</span></div><div class="change-text">履歴の個別削除を追加。実施日欄のはみ出しを修正し、全画面の配色と余白を更新。</div></div>
@@ -419,7 +434,7 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'leanAbsCoach.v1';
-  const APP_VERSION = '7.4.0';
+  const APP_VERSION = '7.6.0';
 
   const plans = {
     A: [
@@ -466,8 +481,7 @@
   const $$ = s => Array.from(document.querySelectorAll(s));
   const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
   const n = v => v === '' || v === null || v === undefined ? null : Number(v);
-  const today = () => {
-    const d = new Date();
+  const today = (d=new Date()) => {
     const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
     return `${y}-${m}-${day}`;
   };
@@ -479,6 +493,11 @@
       if(t && !out.includes(t)) out.push(t);
     }));
     return out.join(' + ');
+  }
+
+  function normalizeSteps(value){
+    if(typeof value==='string' && /^\d+$/.test(value.trim())) value=Number(value);
+    return Number.isSafeInteger(value) && value>=0 ? value : null;
   }
 
   function consolidateBodyRows(rows){
@@ -494,6 +513,11 @@
         byDate.set(src.date,row);
       }
       fields.forEach(k=>{ if(src[k]!==null && src[k]!==undefined && src[k]!=='' && Number.isFinite(Number(src[k]))) row[k]=Number(src[k]); });
+      const steps=normalizeSteps(src.steps);
+      if(steps!==null){
+        row.steps=steps;
+        row.stepsPartial=src.stepsPartial===true;
+      }
       if(String(src.memo||'').trim()) row.memo=String(src.memo).trim();
       row.source=mergeSources(row.source,src.source);
       if(src.importedAt) row.importedAt=src.importedAt;
@@ -560,7 +584,7 @@
   function activateView(v){
     $$('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
     $$('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${v}`));
-    if(v==='body'){drawChart();assessBulk();}
+    if(v==='body'){drawChart();assessBulk();renderSteps();}
     if(v==='history')renderHistory();
     if(v==='settings')renderWorkoutDefaults();
   }
@@ -573,19 +597,24 @@
 
   function normalizeHealthRecord(obj, fallbackDate){
     if(!obj || typeof obj!=='object') return null;
-    const date=/^\d{4}-\d{2}-\d{2}$/.test(String(obj.date||'')) ? String(obj.date) : (fallbackDate||today());
+    const explicitDate=String(obj.date||'');
+    const isoDate=/^\d{4}-\d{2}-\d{2}$/.test(explicitDate);
+    const date=isoDate?explicitDate:(fallbackDate||today());
     let weight=cleanNumber(obj.weight);
     let fat=cleanNumber(obj.fat);
+    let steps=normalizeSteps(obj.steps);
     if(obj.type && obj.value!==undefined){
       const type=String(obj.type).toLowerCase();
       if(type==='weight') weight=cleanNumber(obj.value);
+      if(type==='steps') steps=normalizeSteps(obj.value);
       if(type==='fat' || type==='bodyfat' || type==='body_fat') fat=cleanNumber(obj.value);
     }
     if(fat!==null && fat>0 && fat<=1) fat*=100;
     if(weight!==null && (weight<25 || weight>250)) weight=null;
     if(fat!==null && (fat<1 || fat>75)) fat=null;
-    if(weight===null && fat===null) return null;
-    return {date,weight:weight===null?null:Number(weight.toFixed(2)),fat:fat===null?null:Number(fat.toFixed(2))};
+    if(!isoDate || new Date(explicitDate+'T00:00:00Z').toJSON()?.slice(0,10)!==explicitDate) steps=null;
+    if(weight===null && fat===null && steps===null) return null;
+    return {date,weight:weight===null?null:Number(weight.toFixed(2)),fat:fat===null?null:Number(fat.toFixed(2)),steps};
   }
 
   function parseHealthLine(line){
@@ -597,9 +626,9 @@
       const q=new URLSearchParams(raw.replace(/^\?/,'').replace(/\n/g,'&'));
       obj={
         type:q.get('type'), value:q.get('value'),
-        weight:q.get('weight'), fat:q.get('fat'), date:q.get('date')
+        weight:q.get('weight'), fat:q.get('fat'), steps:q.get('steps'), date:q.get('date')
       };
-      if(obj.weight===null && obj.fat===null && obj.value===null){
+      if(obj.weight===null && obj.fat===null && obj.steps===null && obj.value===null){
         const w=raw.match(/weight\s*[:=]\s*([^&\n]+)/i);
         const f=raw.match(/fat\s*[:=]\s*([^&\n]+)/i);
         const d=raw.match(/date\s*[:=]\s*(\d{4}-\d{2}-\d{2})/i);
@@ -615,81 +644,85 @@
     if(!text) return [];
     const raw=String(text).trim();
     if(!raw) return [];
+    let readings;
     try{
       const json=JSON.parse(raw);
-      const list=Array.isArray(json) ? json : (Array.isArray(json.measurements) ? json.measurements : null);
-      if(list){
-        const byDate=new Map();
-        list.forEach(item=>{
-          const data=normalizeHealthRecord(item);
-          if(!data) return;
-          const cur=byDate.get(data.date)||{date:data.date,weight:null,fat:null};
-          if(data.weight!==null) cur.weight=data.weight;
-          if(data.fat!==null) cur.fat=data.fat;
-          byDate.set(data.date,cur);
-        });
-        return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
-      }
-      const single=normalizeHealthRecord(json);
-      if(single) return [single];
-    }catch(e){}
-
-    const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-    const byDate=new Map();
-    for(const line of lines){
-      const data=parseHealthLine(line);
-      if(!data) continue;
-      const cur=byDate.get(data.date)||{date:data.date,weight:null,fat:null};
-      if(data.weight!==null) cur.weight=data.weight;
-      if(data.fat!==null) cur.fat=data.fat;
-      byDate.set(data.date,cur);
+      const list=Array.isArray(json)?json:Array.isArray(json?.measurements)?json.measurements:[json];
+      readings=list.map(item=>normalizeHealthRecord(item));
+    }catch(e){
+      readings=raw.split(/\r?\n/).map(parseHealthLine);
     }
-    if(byDate.size) return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
-
-    const legacy=parseHealthLine(raw);
-    return legacy?[legacy]:[];
+    const byDate=new Map();
+    for(const data of readings){
+      if(!data) continue;
+      const current=byDate.get(data.date)||{date:data.date,weight:null,fat:null,steps:null};
+      for(const field of ['weight','fat','steps']){
+        if(data[field]!==null) current[field]=data[field];
+      }
+      byDate.set(data.date,current);
+    }
+    if(!byDate.size){
+      const legacy=parseHealthLine(raw);
+      return legacy?[legacy]:[];
+    }
+    return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
   }
 
-  function mergeHealthMeasurements(items){
+  function applyHealthMeasurement(row,data,asOf){
+    let changed=false;
+    const source=mergeSources(row.source,
+      data.weight!=null || data.fat!=null?'HealthPlanet→Appleヘルスケア':'',
+      data.steps!=null?'Appleヘルスケア（iPhone歩数）':'');
+    if(source!==row.source) changed=true;
+    row.source=source;
+    for(const field of ['weight','fat','steps']){
+      if(data[field]==null) continue;
+      if(data[field]!==row[field]) changed=true;
+      row[field]=data[field];
+    }
+    if(data.steps!=null){
+      const partial=data.date>=asOf;
+      if(row.stepsPartial!==partial) changed=true;
+      row.stepsPartial=partial;
+    }
+    return changed;
+  }
+
+  function mergeHealthMeasurements(items,asOf=today()){
     if(!Array.isArray(items) || !items.length) return false;
     state.body=consolidateBodyRows(state.body);
-    let created=0,updated=0,weightCount=0,fatCount=0,lastRow=null;
+    const byDate=new Map(state.body.map(row=>[row.date,row]));
+    let created=0,weightCount=0,fatCount=0,stepsCount=0,lastRow=null;
+    const importedAt=new Date().toISOString();
     for(const data of items){
-      const matches=state.body.map((x,i)=>({x,i})).filter(v=>v.x.date===data.date);
-      let row,index=-1;
-      if(matches.length){
-        index=matches[matches.length-1].i;
-        row=state.body[index];
-        updated++;
-      }else{
-        row={id:Date.now()+created,date:data.date,weight:null,waist:null,fat:null,muscle:null,calories:null,protein:null,fatGram:null,carbs:null,memo:''};
+      let row=byDate.get(data.date);
+      const isNew=!row;
+      if(isNew){
+        row={id:Date.now()+created,date:data.date};
+        state.body.push(row);
+        byDate.set(data.date,row);
         created++;
       }
-      const source=mergeSources(row.source,'HealthPlanet→Appleヘルスケア');
-      if(index<0 || source!==row.source ||
-         (data.weight!==null && data.weight!==row.weight) ||
-         (data.fat!==null && data.fat!==row.fat)) markRecordChanged(row);
-      if(data.weight!==null){ row.weight=data.weight; weightCount++; }
-      if(data.fat!==null){ row.fat=data.fat; fatCount++; }
-      row.source=source;
-      row.importedAt=new Date().toISOString();
-      if(index<0) state.body.push(row);
+      if(applyHealthMeasurement(row,data,asOf) || isNew) markRecordChanged(row);
+      if(data.weight!=null) weightCount++;
+      if(data.fat!=null) fatCount++;
+      if(data.steps!=null) stepsCount++;
+      row.importedAt=importedAt;
       lastRow=row;
     }
     state.body=consolidateBodyRows(state.body);
     if(!saveState('#healthImportMessage')) return false;
 
-    if(lastRow){
-      $('#bodyDate').value=lastRow.date;
-      renderDateControl($('#bodyDate'));
-      $('#weight').value=lastRow.weight??''; $('#waist').value=lastRow.waist??''; $('#fat').value=lastRow.fat??''; $('#muscle').value=lastRow.muscle??'';
-      $('#calories').value=lastRow.calories??''; $('#protein').value=lastRow.protein??''; $('#fatGram').value=lastRow.fatGram??''; $('#carbs').value=lastRow.carbs??''; $('#memo').value=lastRow.memo||'';
+    $('#bodyDate').value=lastRow.date;
+    renderDateControl($('#bodyDate'));
+    for(const field of ['weight','waist','fat','muscle','calories','protein','fatGram','carbs','steps','memo']){
+      $('#'+field).value=lastRow[field]??'';
     }
 
-    renderHistory();drawChart();assessBulk();
+    renderHistory();
     try{ localStorage.removeItem(HEALTH_PENDING_KEY); }catch(e){}
-    $('#healthImportMessage').textContent=`${items.length}日分を取り込みました（新規 ${created}日 / 上書き ${updated}日、体重 ${weightCount}件 / 体脂肪率 ${fatCount}件）。`;
-    $('#bodyMessage').textContent='HealthPlanet連携データを保存済みです。同じ日付は体重・体脂肪率のみ更新し、腹囲・食事・メモは保持しています。';
+    $('#healthImportMessage').textContent=`${items.length}日分を取り込みました（新規 ${created}日 / 更新 ${items.length-created}日、体重 ${weightCount}件 / 体脂肪率 ${fatCount}件 / 歩数 ${stepsCount}件）。`;
+    $('#bodyMessage').textContent='取り込みを保存しました。腹囲・食事・メモは保持されています。';
     activateView('body');
     return true;
   }
@@ -712,6 +745,14 @@
   }
 
   let healthAutoImportTried=false;
+  function healthImportDate(){
+    try{
+      const started=Number(localStorage.getItem(HEALTH_PENDING_KEY));
+      if(started>0 && Date.now()-started<24*60*60*1000) return today(new Date(started));
+    }catch(e){}
+    return today();
+  }
+
   async function tryAutoHealthImport(){
     let pending=false;
     try{ pending=!!localStorage.getItem(HEALTH_PENDING_KEY); }catch(e){}
@@ -721,7 +762,7 @@
       const text=await navigator.clipboard.readText();
       const items=parseHealthPayloads(text);
       if(!items.length) throw new Error('format');
-      return mergeHealthMeasurements(items);
+      return mergeHealthMeasurements(items,healthImportDate());
     }catch(e){
       activateView('body');
       const msg=$('#healthImportMessage');
@@ -745,7 +786,7 @@
       const text=await navigator.clipboard.readText();
       const items=parseHealthPayloads(text);
       if(!items.length) throw new Error('format');
-      mergeHealthMeasurements(items);
+      mergeHealthMeasurements(items,healthImportDate());
     }catch(e){
       $('#healthImportMessage').textContent='コピー済みデータを読み取れませんでした。ショートカットを実行してから、もう一度このボタンを押してください。';
     }
@@ -1025,7 +1066,8 @@
           b.waist!=null?`腹囲 ${b.waist}cm`:'',
           b.fat!=null?`体脂肪 ${b.fat}%`:'',
           b.muscle!=null?`筋肉量 ${b.muscle}kg`:'',
-          b.calories!=null?`${b.calories}kcal`:''
+          b.calories!=null?`${b.calories}kcal`:'',
+          stepLabel(b)
         ].filter(Boolean).join(' / ');
         const source=b.source?`<div class="history-meta">取込元：${safeText(b.source)}</div>`:'';
         div.insertAdjacentHTML('beforeend',`<div class="history-meta">${safeText(vals)}</div>${source}${b.memo?`<div class="history-detail">${safeText(b.memo)}</div>`:''}`);
@@ -1049,6 +1091,7 @@
       return;
     }
     renderHistory();
+    if(item.type==='body') renderSteps();
     if($('#reportText').value) generateReport();
     $('#historyMessage').textContent=title+'の記録を削除しました。';
   }
@@ -1082,7 +1125,7 @@
     canvas.width=Math.round(cssW*dpr); canvas.height=Math.round(cssH*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,cssW,cssH);
-    const rows=consolidateBodyRows(state.body).slice(-30);
+    const rows=consolidateBodyRows(state.body).filter(row=>row.weight!=null || row.waist!=null || row.fat!=null).slice(-30);
     if(rows.length<2){ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted');ctx.font='13px sans-serif';ctx.fillText('データが2件以上あるとグラフを表示します。',14,30);return;}
     const pad={l:34,r:12,t:12,b:28}, W=cssW-pad.l-pad.r, H=cssH-pad.t-pad.b;
     ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--line');ctx.lineWidth=1;
@@ -1104,6 +1147,62 @@
     ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted');ctx.font='11px sans-serif';
     const step=Math.max(1,Math.floor(rows.length/4));
     for(let i=0;i<rows.length;i+=step){const x=pad.l+W*(i/(rows.length-1));ctx.fillText(rows[i].date.slice(5),x-14,cssH-8);}
+  }
+
+  function stepDay(date,offset){
+    const value=new Date(date+'T00:00:00Z');
+    value.setUTCDate(value.getUTCDate()+offset);
+    return value.toISOString().slice(0,10);
+  }
+
+  function stepAverage(rows,date,days){
+    const start=stepDay(date,-days);
+    const values=rows.filter(row=>row.date>=start && row.date<date && !row.stepsPartial && row.steps!=null)
+      .map(row=>row.steps);
+    return {mean:avg(values),count:values.length};
+  }
+
+  function stepLabel(row,date=today()){
+    if(row.steps==null) return '';
+    return `歩数 ${row.steps.toLocaleString('ja-JP')}歩${row.date>=date || row.stepsPartial?'（途中経過）':''}`;
+  }
+
+  function stepSummary(rows,date,days){
+    const {mean,count}=stepAverage(rows,date,days);
+    return `直近${days}日間の平均歩数 ${mean===null?'未測定':Math.round(mean).toLocaleString('ja-JP')+'歩'}（${count}/${days}日）`;
+  }
+
+  function renderSteps(){
+    const date=today();
+    const rows=state.body;
+    const byDate=new Map(rows.map(row=>[row.date,row]));
+    $('#stepToday').textContent='今日 '+(stepLabel(byDate.get(date)||{},date)||'未測定');
+    $('#stepAverages').textContent=[7,30].map(days=>stepSummary(rows,date,days)).join(' / ');
+    const dates=Array.from({length:31},(_,i)=>stepDay(date,i-30));
+    const peak=Math.max(1,...dates.map(day=>byDate.get(day)?.steps??0));
+    const chart=$('#stepChart');
+    chart.replaceChildren();
+    for(const day of dates){
+      const row=byDate.get(day)||{};
+      const bar=document.createElement('div');
+      const label=day+' '+(stepLabel(row,date)||'未測定');
+      bar.setAttribute('role','listitem');
+      bar.setAttribute('aria-label',label);
+      bar.title=label;
+      if(row.steps!=null){
+        bar.className='step-bar';
+        bar.classList.toggle('partial',day===date || row.stepsPartial===true);
+        bar.style.height=(100*row.steps/peak)+'%';
+      }
+      chart.appendChild(bar);
+    }
+    $('#stepScale').innerHTML=`<span>${dates[0].slice(5)}</span><span>棒の上限 ${peak.toLocaleString('ja-JP')}歩</span><span>今日</span>`;
+  }
+
+  function bodyCsv(rows){
+    const cols=['date','weight','waist','fat','muscle','calories','protein','fatGram','carbs','memo','source','importedAt','steps','stepsPartial'];
+    const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+    return '\uFEFF'+[cols.join(','),...rows.map(row=>cols.map(key=>esc(row[key])).join(','))].join('\n');
   }
 
   function generateReport(){
@@ -1143,7 +1242,8 @@
         row.calories!=null?`摂取 ${row.calories}kcal`:'',
         row.protein!=null?`P ${row.protein}g`:'',
         row.fatGram!=null?`F ${row.fatGram}g`:'',
-        row.carbs!=null?`C ${row.carbs}g`:''
+        row.carbs!=null?`C ${row.carbs}g`:'',
+        stepLabel(row)
       ].filter(Boolean);
       lines.push(vals.length?`${row.date}: ${vals.join(' / ')}`:row.date);
       if(row.source) lines.push(`取込元: ${row.source}`);
@@ -1152,6 +1252,11 @@
     if(measurements.length){
       const weights=body.filter(x=>x.weight!=null).slice(-7).map(x=>x.weight);
       if(weights.length>=2) lines.push(`直近${weights.length}件の平均体重: ${avg(weights).toFixed(2)}kg`);
+    }
+    if(body.some(row=>row.steps!=null)){
+      const date=today();
+      lines.push('', '【歩数の平均（昨日までの確定値・欠測日を除く）】',
+        ...[7,30].map(days=>stepSummary(body,date,days)));
     }
     lines.push('', '目標：腹筋の割れた痩せマッチョ。現在は筋肉量を増やしつつ体脂肪増加を抑えるリーンバルク。');
     lines.push('この記録を見て、①次回各種目の重量/回数 ②摂取カロリー ③必要ならメニュー変更 を指示してください。');
@@ -1252,10 +1357,18 @@
     $('#workoutMessage').textContent=`${w.date} の${planLabel(w.plan)}を保存しました。`;
   });
 
+  $('#bodyDate').addEventListener('change',()=>{$('#steps').value='';});
+
   $('#bodyForm').addEventListener('submit',e=>{
     e.preventDefault();
+    const stepsInput=$('#steps').value;
+    const steps=normalizeSteps(stepsInput);
+    if(stepsInput!=='' && steps===null){
+      $('#bodyMessage').textContent='歩数は0以上の整数で入力してください。';
+      return;
+    }
     const item={
-      id:Date.now(), date:$('#bodyDate').value||today(),
+      id:Date.now(), date:$('#bodyDate').value||today(), steps,
       weight:bodyVal('#weight'), waist:bodyVal('#waist'), fat:bodyVal('#fat'), muscle:bodyVal('#muscle'),
       calories:bodyVal('#calories'), protein:bodyVal('#protein'), fatGram:bodyVal('#fatGram'), carbs:bodyVal('#carbs'),
       memo:$('#memo').value.trim(), source:'手入力'
@@ -1268,19 +1381,21 @@
     if(existingIndex>=0){
       const row=state.body[existingIndex];
       ['weight','waist','fat','muscle','calories','protein','fatGram','carbs'].forEach(k=>{ if(item[k]!==null) row[k]=item[k]; });
+      if(steps!==null){row.steps=steps;row.stepsPartial=item.date>=today();}
       if(item.memo) row.memo=item.memo;
       row.source=mergeSources(row.source,'手入力');
       row.id=Math.max(row.id||0,item.id);
       markRecordChanged(row);
       state.body[existingIndex]=row;
     }else{
+      if(steps!==null) item.stepsPartial=item.date>=today();
       markRecordChanged(item);
       state.body.push(item);
     }
     state.body=consolidateBodyRows(state.body);
     if(!saveState('#bodyMessage')) return;
     $('#bodyMessage').textContent=`${item.date} のデータを${existingIndex>=0?'更新':'保存'}しました。`;
-    drawChart();assessBulk();renderHistory();
+    drawChart();assessBulk();renderSteps();renderHistory();
   });
 
   $('#importHealth').addEventListener('click',runHealthShortcut);
@@ -1343,10 +1458,7 @@
   $('#forceUpdate').addEventListener('click',forceAppUpdate);
   $('#exportJson').addEventListener('click',()=>{download(`lean-abs-backup-${today()}.json`,JSON.stringify(state,null,2),'application/json');$('#settingsMessage').textContent='JSONバックアップを書き出しました。';});
   $('#exportCsv').addEventListener('click',()=>{
-    const cols=['date','weight','waist','fat','muscle','calories','protein','fatGram','carbs','memo','source','importedAt'];
-    const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-    const csv='\uFEFF'+[cols.join(','),...state.body.map(r=>cols.map(c=>esc(r[c])).join(','))].join('\n');
-    download(`lean-abs-body-${today()}.csv`,csv,'text/csv;charset=utf-8');
+    download(`lean-abs-body-${today()}.csv`,bodyCsv(state.body),'text/csv;charset=utf-8');
     $('#settingsMessage').textContent='体組成CSVを書き出しました。';
   });
   $('#importJson').addEventListener('change',e=>{
@@ -1359,7 +1471,7 @@
         state=normalizeState(x);
         if(!saveState('#settingsMessage',true)) return;
         if($('#reportText').value) generateReport();
-        renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='バックアップを読み込みました。';
+        renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();renderSteps();$('#settingsMessage').textContent='バックアップを読み込みました。';
       }catch(err){$('#settingsMessage').textContent='対応したJSONではありません。';}
     };
     reader.readAsText(file);e.target.value='';
@@ -1369,7 +1481,7 @@
       state=normalizeState({workouts:[],body:[]});
       if(!saveState('#settingsMessage',true)) return;
       if($('#reportText').value) generateReport();
-      renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();$('#settingsMessage').textContent='全データを削除しました。';
+      renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();renderSteps();$('#settingsMessage').textContent='全データを削除しました。';
     }
   });
 
@@ -1378,7 +1490,12 @@
   if(returnUrlPreview) returnUrlPreview.textContent=webAppReturnUrl();
   processHealthCallback();
   restorePendingHealthImport();
-  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) restorePendingHealthImport(); });
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){
+      if($('#view-body').classList.contains('active')) renderSteps();
+      restorePendingHealthImport();
+    }
+  });
   window.addEventListener('pageshow',restorePendingHealthImport);
 
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){

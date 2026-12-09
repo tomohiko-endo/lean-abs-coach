@@ -22,13 +22,18 @@ const productionCode = [
   extractFunction('completedSets', 'normalizeRecordedSet'),
   extractFunction('normalizeRecordedSet', 'collectWorkout'),
   extractFunction('recommendation', 'bodyVal'),
-  `globalThis.__api = { completedSets, normalizeRecordedSet, recommendation };`
+  extractFunction('mergeSources', 'normalizeState'),
+  extractFunction('cleanNumber', 'mergeHealthMeasurements'),
+  extractFunction('avg', 'recentBodyWithWeight'),
+  extractFunction('stepDay', 'renderSteps'),
+  extractFunction('bodyCsv', 'generateReport'),
+  `globalThis.__api = { completedSets, normalizeRecordedSet, recommendation, parseHealthPayloads, consolidateBodyRows, applyHealthMeasurement, stepAverage, stepLabel, bodyCsv };`
 ].join('\n\n');
 
-const context = { console };
+const context = { console, URLSearchParams, today:()=> '2026-12-09' };
 vm.createContext(context);
 vm.runInContext(productionCode, context, { filename: 'production-workout-logic.js' });
-const { completedSets, normalizeRecordedSet, recommendation } = context.__api;
+const { completedSets, normalizeRecordedSet, recommendation, parseHealthPayloads, consolidateBodyRows, applyHealthMeasurement, stepAverage, stepLabel, bodyCsv } = context.__api;
 
 let passed = 0;
 let failed = 0;
@@ -209,6 +214,68 @@ function eq(name, actual, expected) {
   const ex = {unit:'kg',start:''};
   eq('Extra weight not entered: ignored', normalizeRecordedSet(ex,'',12,'2').ignored, true);
   eq('Extra weight explicitly entered: counted', normalizeRecordedSet(ex,'25',12,'2').ignored, false);
+}
+
+// 15. Walk totals use one value per day, including an explicit zero.
+{
+  const readings = parseHealthPayloads([
+    'type=weight&value=62&date=2026-12-08',
+    'type=fat&value=0.15&date=2026-12-08',
+    'type=steps&value=8000&date=2026-12-08',
+    'type=steps&value=7200&date=2026-12-08',
+    'type=steps&value=12.5&date=2026-12-08',
+    'type=steps&value=0&date=2026-12-09',
+    'type=steps&value=6500&date=2026-12-07'
+  ].join('\n'));
+  eq('Mixed payload: same date overwrites steps with last valid count', readings[1].steps, 7200);
+  eq('Mixed payload: weight is preserved', readings[1].weight, 62);
+  eq('Mixed payload: fat ratio is converted as before', readings[1].fat, 15);
+  eq('Steps-only payload: measured zero stays zero', readings[2].steps, 0);
+  eq('Steps-only payload: no artificial weight', readings[0].weight, null);
+  eq('JSON payload also accepts steps', parseHealthPayloads('{"measurements":[{"date":"2026-12-08","steps":6500}]}')[0].steps, 6500);
+  for (const line of [
+    'type=steps&value=6500', 'type=steps&value=6500&date=2026-02-30',
+    'type=steps&value=-1&date=2026-12-08', 'type=steps&value=&date=2026-12-08',
+    'type=steps&value=1,000&date=2026-12-08', 'type=steps&value=9007199254740992&date=2026-12-08'
+  ]) eq('Rejected steps input: '+line, parseHealthPayloads(line).length, 0);
+}
+
+// 16. Same-date import updates only provided fields and preserves partial status.
+{
+  const existing = {id:1,date:'2026-12-09',weight:62,fat:15,waist:72,calories:2500,memo:'既存のメモ',source:'手入力'};
+  const [steps] = parseHealthPayloads('type=steps&value=6500&date=2026-12-09');
+  const apply = (date)=>applyHealthMeasurement(existing,steps,date);
+  eq('Steps import marks a changed record', apply('2026-12-09'), true);
+  eq('An unchanged repeat import does not reopen the report', apply('2026-12-09'), false);
+  eq('Steps-only import preserves all existing metrics and memo', [existing.weight,existing.fat,existing.waist,existing.calories,existing.memo].join('/'), '62/15/72/2500/既存のメモ');
+  eq('Today is stored as partial', existing.stepsPartial, true);
+  eq('Yesterday stays partial when it was never reimported', stepLabel(existing,'2026-12-10').includes('途中経過'), true);
+  eq('Reimport after midnight finalizes even the same count', apply('2026-12-10'), true);
+  eq('A subsequent weight-only import retains steps and status', applyHealthMeasurement(existing,{date:existing.date,weight:61},'2026-12-10') && existing.steps===6500 && existing.stepsPartial===false, true);
+  const rows = consolidateBodyRows([existing,{id:2,date:existing.date,steps:0,stepsPartial:true},{id:3,date:'2026-12-08',weight:62}]);
+  eq('Legacy record remains without step samples', rows[0].steps, undefined);
+  eq('Duplicate same-day rows use the newest valid steps', rows[1].steps, 0);
+  eq('Duplicate same-day rows use the matching partial flag', rows[1].stepsPartial, true);
+  eq('JSON round-trip retains step metadata', JSON.parse(JSON.stringify(rows))[1].stepsPartial, true);
+  assert('CSV appends steps and partial status without losing the old columns', bodyCsv(rows).includes('importedAt,steps,stepsPartial') && bodyCsv(rows).endsWith('"0","true"'));
+}
+
+// 17. Averages cover the previous calendar days and use completed samples only.
+{
+  const rows = [
+    {date:'2026-11-08',steps:100000},{date:'2026-11-09',steps:9000},
+    {date:'2026-12-01',steps:8000},{date:'2026-12-02',steps:6000},
+    {date:'2026-12-05',steps:0},{date:'2026-12-06',steps:9500,stepsPartial:true},
+    {date:'2026-12-07',weight:62},{date:'2026-12-09',steps:10000},
+    {date:'2026-12-10',steps:10000}
+  ];
+  const short = stepAverage(rows,'2026-12-09',7);
+  const long = stepAverage(rows,'2026-12-09',30);
+  eq('7-day average excludes missing days, today and stale partial days', short.mean, 3000);
+  eq('7-day count includes measured zero', short.count, 2);
+  eq('30-day average includes exactly the previous 30 calendar days', long.mean, 5750);
+  eq('30-day sample count', long.count, 4);
+  eq('No readings gives null, not zero', stepAverage([],'2026-12-09',7).mean, null);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
