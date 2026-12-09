@@ -40,7 +40,7 @@ const STORAGE_KEY = 'leanAbsCoach.v1';
 
 ## 3. 現在のバージョン
 
-現在: **v7.4.0**
+現在: **v7.6.0**
 
 バージョン規則:
 - バグ修正のみ: patch（例 v7.0.1）
@@ -202,9 +202,14 @@ HealthPlanet → Appleヘルスケア → iOSショートカット → クリッ
 ```text
 type=weight&value=60.7&date=2026-08-24
 type=fat&value=14.7&date=2026-08-24
+type=steps&value=6500&date=2026-08-24
 ```
 
 同日の複数測定は古い順で処理し、最後の値を採用する。
+
+- 歩数はショートカットでiPhone由来のサンプルを日別に合計し、1日1行とする。アプリ側は同日の歩数を加算せず、最後の有効値で更新する。
+- 歩数の欠測と0歩は区別する。当日取得分は途中経過として保存し、後日その日の日計で更新するまで平均に含めない。
+- ショートカットの拡張手順は [SHORTCUT_STEPS.md](SHORTCUT_STEPS.md) に記載する。
 
 重要:
 - iOS WebKitではPWA復帰直後の `navigator.clipboard.readText()` がユーザージェスチャーなしではブロックされることがある。
