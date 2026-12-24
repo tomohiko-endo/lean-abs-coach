@@ -22,18 +22,22 @@ const productionCode = [
   extractFunction('completedSets', 'normalizeRecordedSet'),
   extractFunction('normalizeRecordedSet', 'collectWorkout'),
   extractFunction('recommendation', 'bodyVal'),
-  extractFunction('mergeSources', 'normalizeState'),
+  extractFunction('mergeSources', 'normalizeReportPreferences'),
+  extractFunction('normalizeReportPreferences', 'normalizeState'),
+  extractFunction('normalizeState', 'markRecordChanged'),
   extractFunction('cleanNumber', 'mergeHealthMeasurements'),
   extractFunction('avg', 'recentBodyWithWeight'),
   extractFunction('stepDay', 'renderSteps'),
   extractFunction('bodyCsv', 'generateReport'),
-  `globalThis.__api = { completedSets, normalizeRecordedSet, recommendation, parseHealthPayloads, consolidateBodyRows, applyHealthMeasurement, stepAverage, stepLabel, bodyCsv };`
+  html.slice(html.indexOf('  function generateReport(){'),html.indexOf('  const extraChoices=')),
+  `globalThis.__api = { normalizeState, normalizeReportPreferences, generateReport, completedSets, normalizeRecordedSet, recommendation, parseHealthPayloads, consolidateBodyRows, applyHealthMeasurement, stepAverage, stepLabel, bodyCsv };`
 ].join('\n\n');
 
-const context = { console, URLSearchParams, today:()=> '2026-12-09' };
+const reportElements = { '#reportText': {value:''}, '#markReport': {disabled:true} };
+const context = { console, URLSearchParams, today:()=> '2026-12-09', $:s=>reportElements[s], planLabel:p=>p };
 vm.createContext(context);
 vm.runInContext(productionCode, context, { filename: 'production-workout-logic.js' });
-const { completedSets, normalizeRecordedSet, recommendation, parseHealthPayloads, consolidateBodyRows, applyHealthMeasurement, stepAverage, stepLabel, bodyCsv } = context.__api;
+const { normalizeState, normalizeReportPreferences, generateReport, completedSets, normalizeRecordedSet, recommendation, parseHealthPayloads, consolidateBodyRows, applyHealthMeasurement, stepAverage, stepLabel, bodyCsv } = context.__api;
 
 let passed = 0;
 let failed = 0;
@@ -276,6 +280,37 @@ function eq(name, actual, expected) {
   eq('30-day average includes exactly the previous 30 calendar days', long.mean, 5750);
   eq('30-day sample count', long.count, 4);
   eq('No readings gives null, not zero', stepAverage([],'2026-12-09',7).mean, null);
+}
+
+// 18. Report phase and a saved note are explicit, optional and backward compatible.
+{
+  const roller = {name:'腹筋ローラー',unit:'自重',min:6,max:12,step:0,
+    sets:[1,1,1].map(rir=>({load:0,reps:15,rir:String(rir)}))};
+  const workout = {date:'2026-12-09',plan:'B',exercises:[roller],reportRevision:1};
+  const legacy = {workouts:[workout],body:[],settings:{rememberLast:false},reportRevision:1,reportThrough:0};
+  const before = JSON.stringify(legacy.workouts);
+  context.state=normalizeState(legacy);
+  context.reportPreviewRevision=null;
+  eq('Legacy report: neutral default', context.state.settings.reportPreferences.phase, '');
+  eq('Legacy report: unchanged workout records', JSON.stringify(context.state.workouts),before);
+  eq('Legacy report: generate', generateReport(),true);
+  assert('Legacy report does not assert lean bulk', !reportElements['#reportText'].value.includes('リーンバルク'));
+  assert('Legacy report preserves generic recommendation', reportElements['#reportText'].value.includes('可動域'));
+  context.state.settings.reportPreferences=normalizeReportPreferences({phase:'維持・リコンプ',notes:[{name:'腹筋ローラー',note:'同じテンポで継続'}]});
+  context.state=normalizeState(JSON.parse(JSON.stringify(context.state)));
+  eq('Report preference survives JSON round trip', context.state.settings.reportPreferences.phase,'維持・リコンプ');
+  generateReport();
+  const report=reportElements['#reportText'].value;
+  assert('Selected phase appears', report.includes('現在の方針：維持・リコンプ'));
+  assert('Explicit note overrides difficulty recommendation', report.includes('同じテンポで継続') && !report.includes('可動域'));
+  eq('Generating report does not mark records reported',context.state.reportThrough,0);
+  eq('Generating report does not alter workout records',JSON.stringify(context.state.workouts),before);
+  context.state.settings.reportPreferences=normalizeReportPreferences({phase:'',notes:[{name:'腹筋ローラー',note:'  '}]});
+  generateReport();
+  assert('Cleared note restores recommendation', reportElements['#reportText'].value.includes('可動域') && !reportElements['#reportText'].value.includes('同じテンポ'));
+  context.state.reportThrough=1;
+  eq('Already reported records remain excluded',generateReport(),false);
+  eq('No new record disables mark',reportElements['#markReport'].disabled,true);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
