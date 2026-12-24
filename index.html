@@ -194,13 +194,13 @@
         <h1>Lean Abs Coach</h1>
         <p>腹筋の割れた痩せマッチョをつくる記録アプリ</p>
       </div>
-      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.6.0</div></div>
+      <div class="header-meta"><div class="pill">44歳・173cm</div><div class="version-badge">v7.7.0</div></div>
     </header>
 
     <section class="grid kpis">
-      <div class="kpi"><div class="label">増量カロリー</div><div class="value">2,550 kcal</div><div class="sub">目安 2,500〜2,600 kcal</div></div>
-      <div class="kpi"><div class="label">P / F / C</div><div class="value">135 / 65 / 356g</div><div class="sub">PとFを固定、残りを炭水化物</div></div>
-      <div class="kpi"><div class="label">体重増加ペース</div><div class="value">+0.3〜0.6kg/月</div><div class="sub">腹囲の急増を避けるリーンバルク</div></div>
+      <div class="kpi"><div class="label">増量時の参考カロリー</div><div class="value">2,550 kcal</div><div class="sub">目安 2,500〜2,600 kcal</div></div>
+      <div class="kpi"><div class="label">増量時の参考 P / F / C</div><div class="value">135 / 65 / 356g</div><div class="sub">PとFを固定、残りを炭水化物</div></div>
+      <div class="kpi"><div class="label">増量時の参考ペース</div><div class="value">+0.3〜0.6kg/月</div><div class="sub">腹囲の急増を避けるリーンバルク</div></div>
     </section>
 
     <section id="view-today" class="view active" aria-labelledby="tab-today">
@@ -318,7 +318,7 @@
         <p class="hint">空欄は欠測。薄い棒は途中経過です。平均は昨日までの確定値のみで集計します。</p>
       </div>
 
-      <div class="section-title"><div><h2>増量判定</h2></div></div>
+      <div class="section-title"><div><h2>リーンバルク時の参考判定</h2></div></div>
       <div id="bulkAssessment" class="card hint">データが7件ほどたまると、体重増加ペースを判定します。</div>
     </section>
 
@@ -333,6 +333,24 @@
 
     <section id="view-report" class="view" aria-labelledby="tab-report">
       <div class="section-title"><div><h2>ChatGPTへ報告</h2><p>直近の記録をまとめて貼り付け</p></div></div>
+      <div class="card" style="margin-bottom:12px">
+        <label for="reportPhase">現在の方針（報告用）</label>
+        <select id="reportPhase">
+          <option value="">未設定（方針の判断を依頼）</option>
+          <option value="リーンバルク">リーンバルク</option>
+          <option value="維持・リコンプ">維持・リコンプ</option>
+          <option value="維持">維持</option>
+          <option value="減量">減量</option>
+        </select>
+        <details style="margin-top:12px">
+          <summary>種目別の次回メモ（任意）</summary>
+          <p class="hint">入力したメモを報告文の自動提案より優先します。変更・削除するまで保持します。空欄に戻すと自動提案に戻ります。</p>
+          <div id="reportNoteList" class="defaults-list"></div>
+        </details>
+        <div class="actions"><button id="saveReportSettings" class="btn soft" type="button">方針・メモを保存</button></div>
+        <p class="hint" style="margin-bottom:0">報告文を生成するときにも保存します。筋トレ画面の自動判定や栄養計算は変更しません。</p>
+        <div id="reportSettingsMessage" class="msg" aria-live="polite"></div>
+      </div>
       <div class="card">
         <p class="hint" style="margin-top:0">前回の「報告済みにする」以降に保存・更新した記録をまとめます。初回は全履歴が対象です。報告を送ったら「報告済みにする」を押してください。</p>
         <div class="actions">
@@ -347,7 +365,7 @@
     </section>
 
     <section id="view-settings" class="view" aria-labelledby="tab-settings">
-      <div class="section-title"><div><h2>方針・設定</h2><p>今回の目標に合わせた固定ルール</p></div></div>
+      <div class="section-title"><div><h2>方針・設定</h2><p>リーンバルク時の参考ルールと入力設定</p></div></div>
       <div class="card" style="margin-bottom:12px">
         <ul class="rule-list">
           <li>今は減量より、筋肉を増やしながら脂肪増加を最小化する。</li>
@@ -375,7 +393,7 @@
       <div class="card version-card">
         <div class="split">
           <div><strong>アプリ情報</strong><div class="mini">現在のバージョンと更新内容</div></div>
-          <span class="status ok">v7.6.0</span>
+          <span class="status ok">v7.7.0</span>
         </div>
         <p class="hint">画面が古いままの場合は「最新版を確認・再読み込み」を押してください。記録データは消さず、PWAのキャッシュだけを更新します。</p>
         <div class="actions"><button id="forceUpdate" class="btn primary" type="button">最新版を確認・再読み込み</button></div>
@@ -383,7 +401,8 @@
         <details open>
           <summary>更新履歴</summary>
           <div class="changelog">
-            <div class="change-item"><div class="change-head"><span class="change-version">v7.6.0</span><span class="change-current">現在</span></div><div class="change-text">iPhoneの歩数を体重・体脂肪率とまとめて取り込み、日別グラフと平均に表示します。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.7.0</span><span class="change-current">現在</span></div><div class="change-text">報告用の方針と種目別の次回メモを保存し、報告文に反映します。</div></div>
+            <div class="change-item"><div class="change-head"><span class="change-version">v7.6.0</span></div><div class="change-text">iPhoneの歩数を体重・体脂肪率とまとめて取り込み、日別グラフと平均に表示します。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.4.0</span></div><div class="change-text">前回の報告以降に保存・更新した筋トレと体組成の全記録を報告できます。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.3.1</span></div><div class="change-text">体組成の日付欄がカードの内側に収まるように修正。</div></div>
             <div class="change-item"><div class="change-head"><span class="change-version">v7.3.0</span></div><div class="change-text">実施日の表示枠を作り直し、ヘッダー・指標・種目カード・下部ナビのデザインを刷新。</div></div>
@@ -434,7 +453,7 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'leanAbsCoach.v1';
-  const APP_VERSION = '7.6.0';
+  const APP_VERSION = '7.7.0';
 
   const plans = {
     A: [
@@ -476,6 +495,7 @@
   const HISTORY_PAGE_SIZE = 60;
   let historyLimit = HISTORY_PAGE_SIZE;
   let reportPreviewRevision = null;
+  let reportSettingsDirty = false;
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
@@ -527,6 +547,20 @@
     return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
   }
 
+  function normalizeReportPreferences(value){
+    const phases=['リーンバルク','維持・リコンプ','維持','減量'];
+    const phase=phases.includes(value?.phase)?value.phase:'';
+    const entries=new Map();
+    if(Array.isArray(value?.notes)){
+      value.notes.forEach(item=>{
+        if(typeof item?.name!=='string' || typeof item?.note!=='string') return;
+        const name=item.name.trim(), note=item.note.trim();
+        if(name && note) entries.set(name,note);
+      });
+    }
+    return {phase,notes:[...entries].map(([name,note])=>({name,note}))};
+  }
+
   function normalizeState(x){
     const base = x && typeof x==='object' ? x : {};
     if(!Array.isArray(base.workouts)) base.workouts=[];
@@ -535,6 +569,7 @@
     if(!base.settings || typeof base.settings!=='object') base.settings={};
     if(typeof base.settings.rememberLast!=='boolean') base.settings.rememberLast=true;
     if(!base.settings.exerciseDefaults || typeof base.settings.exerciseDefaults!=='object') base.settings.exerciseDefaults={};
+    base.settings.reportPreferences=normalizeReportPreferences(base.settings.reportPreferences);
     return base;
   }
 
@@ -587,6 +622,7 @@
     if(v==='body'){drawChart();assessBulk();renderSteps();}
     if(v==='history')renderHistory();
     if(v==='settings')renderWorkoutDefaults();
+    if(v==='report' && !reportSettingsDirty)renderReportSettings();
   }
 
   function cleanNumber(value){
@@ -1205,6 +1241,50 @@
     return '\uFEFF'+[cols.join(','),...rows.map(row=>cols.map(key=>esc(row[key])).join(','))].join('\n');
   }
 
+  function renderReportSettings(){
+    const prefs=state.settings.reportPreferences;
+    $('#reportPhase').value=prefs.phase;
+    const notes=new Map(prefs.notes.map(({name,note})=>[name,note]));
+    const names=new Set([...uniqueExercises().map(ex=>ex.name),'アダクション','アブダクション',
+      ...state.workouts.flatMap(w=>(w.exercises||[]).map(ex=>ex.name)),...notes.keys()]);
+    const list=$('#reportNoteList');
+    list.replaceChildren();
+    names.forEach(name=>{
+      if(!name) return;
+      const label=document.createElement('label');
+      label.style.display='block';
+      label.textContent=name;
+      const input=document.createElement('textarea');
+      input.rows=2;
+      input.dataset.reportNote=name;
+      input.placeholder='例：同じテンポで継続';
+      input.value=notes.get(name)||'';
+      label.appendChild(input);
+      list.appendChild(label);
+    });
+    reportSettingsDirty=false;
+  }
+
+  function saveReportSettings(){
+    const prefs=normalizeReportPreferences({phase:$('#reportPhase').value,
+      notes:$('[data-report-note]').map(el=>({name:el.dataset.reportNote,note:el.value}))});
+    if(JSON.stringify(prefs)!==JSON.stringify(state.settings.reportPreferences)){
+      state.settings.reportPreferences=prefs;
+      if(!saveState('#reportSettingsMessage')) return false;
+    }
+    renderReportSettings();
+    $('#reportSettingsMessage').textContent='方針・メモを保存しました。';
+    return true;
+  }
+
+  function reportSettingsChanged(){
+    reportSettingsDirty=true;
+    reportPreviewRevision=null;
+    $('#markReport').disabled=true;
+    $('#reportText').value='';
+    $('#reportSettingsMessage').textContent='変更を保存するか、報告文を生成してください。';
+  }
+
   function generateReport(){
     const through=state.reportThrough??-1;
     const pending=row=>(row.reportRevision??0)>through;
@@ -1219,6 +1299,9 @@
       return false;
     }
 
+    const prefs=state.settings.reportPreferences;
+    const notes=new Map(prefs.notes.map(({name,note})=>[name,note]));
+    const shownNotes=new Set();
     const lines=['【トレーニング・体組成報告】'];
     if(workouts.length) lines.push('', '【トレーニング】');
     workouts.forEach(w=>{
@@ -1228,7 +1311,10 @@
         if(!done.length)return;
         const sets=done.map(s=>`${e.unit==='自重'?'自重':s.load+' '+e.unit}×${s.reps}(RIR${s.rir})`).join(', ');
         lines.push(`・${e.name}: ${sets}`);
-        lines.push(`  → ${recommendation(e)}`);
+        if(notes.has(e.name)){
+          lines.push(`  → 次回メモ（本人設定・優先）：${notes.get(e.name)}`);
+          shownNotes.add(e.name);
+        }else lines.push(`  → ${recommendation(e)}`);
       });
     });
 
@@ -1258,7 +1344,10 @@
       lines.push('', '【歩数の平均（昨日までの確定値・欠測日を除く）】',
         ...[7,30].map(days=>stepSummary(body,date,days)));
     }
-    lines.push('', '目標：腹筋の割れた痩せマッチョ。現在は筋肉量を増やしつつ体脂肪増加を抑えるリーンバルク。');
+    const remainingNotes=prefs.notes.filter(({name})=>!shownNotes.has(name));
+    if(remainingNotes.length) lines.push('', '【次回メモ（本人設定・優先）】',...remainingNotes.map(({name,note})=>`・${name}：${note}`));
+    lines.push('', '目標：腹筋の割れた痩せマッチョ。', `現在の方針：${prefs.phase||'未設定（今回の記録をもとに判断してください）'}`);
+    if(prefs.notes.length) lines.push('種目別の次回メモは自動提案より優先し、見直しが必要な場合は理由を示してください。');
     lines.push('この記録を見て、①次回各種目の重量/回数 ②摂取カロリー ③必要ならメニュー変更 を指示してください。');
     $('#reportText').value=lines.join('\n');
     return true;
@@ -1412,11 +1501,15 @@
   });
 
   function generateReportMessage(){
+    if(reportSettingsDirty && !saveReportSettings()) return false;
     const generated=generateReport();
     $('#reportMessage').textContent=generated?'報告文を生成しました。':'報告する新しい記録はありません。';
     return generated;
   }
 
+  $('#reportPhase').addEventListener('change',reportSettingsChanged);
+  $('#reportNoteList').addEventListener('input',reportSettingsChanged);
+  $('#saveReportSettings').addEventListener('click',saveReportSettings);
   $('#generateReport').addEventListener('click',generateReportMessage);
   $('#markReport').addEventListener('click',()=>{
     if(reportPreviewRevision===null) return;
@@ -1471,7 +1564,7 @@
         state=normalizeState(x);
         if(!saveState('#settingsMessage',true)) return;
         if($('#reportText').value) generateReport();
-        renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();renderSteps();$('#settingsMessage').textContent='バックアップを読み込みました。';
+        renderHistory();renderWorkout();renderWorkoutDefaults();renderReportSettings();drawChart();assessBulk();renderSteps();$('#settingsMessage').textContent='バックアップを読み込みました。';
       }catch(err){$('#settingsMessage').textContent='対応したJSONではありません。';}
     };
     reader.readAsText(file);e.target.value='';
@@ -1481,11 +1574,11 @@
       state=normalizeState({workouts:[],body:[]});
       if(!saveState('#settingsMessage',true)) return;
       if($('#reportText').value) generateReport();
-      renderHistory();renderWorkout();renderWorkoutDefaults();drawChart();assessBulk();renderSteps();$('#settingsMessage').textContent='全データを削除しました。';
+      renderHistory();renderWorkout();renderWorkoutDefaults();renderReportSettings();drawChart();assessBulk();renderSteps();$('#settingsMessage').textContent='全データを削除しました。';
     }
   });
 
-  renderWorkout();renderWorkoutDefaults();renderHistory();assessBulk();
+  renderWorkout();renderWorkoutDefaults();renderHistory();renderReportSettings();assessBulk();
   const returnUrlPreview=$('#returnUrlPreview');
   if(returnUrlPreview) returnUrlPreview.textContent=webAppReturnUrl();
   processHealthCallback();
